@@ -379,3 +379,17 @@ def test_cli_validate_failures(tmp_path, capsys):
     err = capsys.readouterr().err
     assert "Validation failed" in err
     assert "fake violation" in err
+
+def test_cli_permission_error(monkeypatch, capsys, tmp_path):
+    """Cover PermissionError handler in CLI --json path."""
+    def raise_perm(*args, **kwargs):
+        raise PermissionError("denied")
+    monkeypatch.setattr("builtins.open", raise_perm)
+    from mfr_core_pro import main
+    import sys
+    monkeypatch.setattr(sys, "argv", ["mfr-core", "--json", str(tmp_path / "nope.json")])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    assert exc.value.code == 1
+    captured = capsys.readouterr()
+    assert "permission denied" in captured.err.lower()
