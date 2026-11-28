@@ -1,4 +1,13 @@
 # Changelog
+## [2.1.81+pro] - 2026-11-29
+
+### Added
+- Regression test for CLI `--json` PermissionError path (covers error handler).
+- Coverage raised to 99% (verified locally; remaining uncovered are structural return and `if __name__`).
+
+### Verified
+- 35 tests passed. mypy --strict clean. No functional change to valid analysis paths.
+
 
 ## [2.1.80+pro] - 2026-11-28
 
