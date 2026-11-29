@@ -16,7 +16,41 @@ from mfr_core_pro import (
 from version import VERSION
 
 
-def test_evidence_validation():
+def test_validate_rejects_non_finite_confidence():
+    """Regression: validate_analysis_report rejects NaN/Inf confidence values."""
+    from mfr_core_pro import validate_analysis_report
+    base = {
+        "version": VERSION,
+        "record_id": "x",
+        "status": "PROVISIONAL_FINDING",
+        "question": "q",
+        "confidence": 0.5,
+        "decision_confidence": 0.5,
+        "stability": "provisional",
+        "suggestions": [],
+        "audit_trail": [],
+        "created_at": "2026-01-01T00:00:00+00:00",
+        "analyzed_at": "2026-01-01T00:00:00+00:00",
+        "fingerprint": "a" * 64,
+    }
+    bad = dict(base)
+    bad["confidence"] = float("nan")
+    viols = validate_analysis_report(bad)
+    assert any("confidence" in v for v in viols)
+    bad = dict(base)
+    bad["decision_confidence"] = float("inf")
+    viols = validate_analysis_report(bad)
+    assert any("decision_confidence" in v for v in viols)
+
+
+def test_demo_path_via_main():
+    """Covers the default demo path in main() for higher coverage."""
+    with patch("sys.argv", ["mfr-core"]):
+        with patch("sys.stdout", new_callable=StringIO) as mock_out:
+            main()
+            out = mock_out.getvalue()
+            assert "MFR Adaptive Intelligence Core Pro" in out
+            assert "Demo complete" in out
     with pytest.raises(ValueError, match="claim must be non-empty"):
         Evidence("", "src", 0.5)
     with pytest.raises(ValueError, match="source must be non-empty"):

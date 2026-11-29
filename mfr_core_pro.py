@@ -358,8 +358,11 @@ def validate_analysis_report(report: Any) -> List[str]:
     if status not in ("PROVISIONAL_FINDING", "CONFLICTING_EVIDENCE", "INSUFFICIENT_EVIDENCE"):
         violations.append(f"invalid status: {status}")
     conf = report.get("confidence")
-    if not isinstance(conf, (int, float)) or not (0.0 <= conf <= 1.0):
-        violations.append("confidence must be number in [0,1]")
+    if not isinstance(conf, (int, float)) or not math.isfinite(conf) or not (0.0 <= conf <= 1.0):
+        violations.append("confidence must be a finite number in [0,1]")
+    dconf = report.get("decision_confidence")
+    if not isinstance(dconf, (int, float)) or not math.isfinite(dconf) or not (0.0 <= dconf <= 1.0):
+        violations.append("decision_confidence must be a finite number in [0,1]")
     fp = report.get("fingerprint", "")
     if not isinstance(fp, str) or len(fp) != 64:
         violations.append("fingerprint must be 64-char hex")

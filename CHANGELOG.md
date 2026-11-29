@@ -1,4 +1,14 @@
 # Changelog
+## [2.1.84+pro] - 2026-11-29
+
+### Added
+- Finite-number checks for confidence and decision_confidence in validate_analysis_report (contract reliability).
+- Regression test covering non-finite values in report validation.
+- Demo path coverage via main() call in tests.
+
+### Verified
+- 38 tests passed. 99%+ coverage. mypy --strict clean. No functional change to valid analysis paths.
+
 ## [2.1.83+pro] - 2026-11-29
 
 ### Added
