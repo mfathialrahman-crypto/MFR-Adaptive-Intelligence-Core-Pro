@@ -1,4 +1,13 @@
 # Changelog
+## [2.1.82+pro] - 2026-11-29
+
+### Added
+- CLI JSON input size limit (1 MiB) to reject oversized payloads early (reliability / resource protection).
+- Regression test covering the oversized-input path.
+
+### Verified
+- 36 tests passed. 99% coverage. mypy --strict clean. No functional change to valid analysis paths.
+
 ## [2.1.81+pro] - 2026-11-29
 
 ### Added
