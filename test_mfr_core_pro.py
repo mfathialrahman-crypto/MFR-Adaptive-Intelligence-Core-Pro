@@ -462,3 +462,37 @@ def test_cli_json_size_limit(tmp_path, monkeypatch, capsys):
     assert exc.value.code == 1
     captured = capsys.readouterr()
     assert "exceeds maximum size" in captured.err
+
+
+def test_decision_layer_fields_present_and_valid():
+    """Regression: Production Decision Layer fields are always present and contract-valid."""
+    from mfr_core_pro import validate_analysis_report
+    # Empty evidence
+    rec_empty = IntelligenceRecord(question="No evidence?")
+    report_empty = rec_empty.analyze()
+    assert "expected_utility" in report_empty
+    assert "risk_adjusted_confidence" in report_empty
+    assert "ranked_actions" in report_empty
+    assert report_empty["expected_utility"] == 0.0
+    assert isinstance(report_empty["ranked_actions"], list)
+    assert validate_analysis_report(report_empty) == []
+
+    # Strong multi-source
+    rec_strong = IntelligenceRecord(
+        question="Strong?",
+        evidence=[
+            Evidence("yes", "a", 0.95),
+            Evidence("yes", "b", 0.92),
+            Evidence("yes", "c", 0.90),
+        ],
+    )
+    report = rec_strong.analyze()
+    assert 0.0 <= report["expected_utility"] <= 1.0
+    assert 0.0 <= report["risk_adjusted_confidence"] <= 1.0
+    assert isinstance(report["ranked_actions"], list) and len(report["ranked_actions"]) >= 1
+    for action in report["ranked_actions"]:
+        assert "priority" in action and "action" in action and "reason" in action and "urgency" in action
+        assert action["urgency"] in ("high", "medium", "low")
+    assert validate_analysis_report(report) == []
+    # Fingerprint includes decision fields
+    assert report["fingerprint"]
