@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed in repository: 2026-11-29 13:20 +04 (cycle complete: full inspection of Core Pro v2.2.0+pro. README version badge and text synced to version.py/pyproject.toml/CHANGELOG. Local verification: 38 tests passed, 99% coverage, mypy --strict clean. AGENTS.md constitution present and saved to GitHub. No P0/P1 detected. Stability preserved.)*
+*Last reviewed and confirmed in repository: 2026-11-29 15:20 +04 (cycle complete: schema contract extended to require Production Decision Layer fields, regression test added, version aligned to 2.2.1+pro. Local verification: 39 tests passed, 99% coverage, mypy --strict clean. AGENTS.md constitution present and saved to GitHub. No P0/P1 detected. Stability preserved.)*
