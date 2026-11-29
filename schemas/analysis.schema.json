@@ -4,7 +4,12 @@
   "title": "MFR Adaptive Intelligence Analysis Report",
   "description": "Output contract for IntelligenceRecord.analyze(). Additive fields allowed. Public transparent layer of FathiMind. Decision-contract fields are always present.",
   "type": "object",
-  "required": ["version", "record_id", "status", "question", "confidence", "decision_confidence", "stability", "suggestions", "audit_trail", "created_at", "analyzed_at", "fingerprint"],
+  "required": [
+    "version", "record_id", "status", "question", "confidence",
+    "decision_confidence", "stability", "suggestions", "audit_trail",
+    "created_at", "analyzed_at", "fingerprint",
+    "expected_utility", "risk_adjusted_confidence", "ranked_actions"
+  ],
   "properties": {
     "version": { "type": "string" },
     "record_id": { "type": "string" },
@@ -34,7 +39,33 @@
     "created_at": { "type": "string", "format": "date-time" },
     "analyzed_at": { "type": "string", "format": "date-time" },
     "fingerprint": { "type": "string", "minLength": 64, "maxLength": 64 },
-    "missing": { "type": "array", "items": { "type": "string" } }
+    "missing": { "type": "array", "items": { "type": "string" } },
+    "expected_utility": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Risk-adjusted expected utility derived from confidence and CI width."
+    },
+    "risk_adjusted_confidence": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "Confidence penalized by uncertainty (95% CI width)."
+    },
+    "ranked_actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["priority", "action", "reason", "urgency"],
+        "properties": {
+          "priority": { "type": "integer", "minimum": 1 },
+          "action": { "type": "string" },
+          "reason": { "type": "string" },
+          "urgency": { "type": "string", "enum": ["high", "medium", "low"] }
+        }
+      },
+      "description": "Priority-ordered actionable recommendations."
+    }
   },
   "additionalProperties": true
 }
