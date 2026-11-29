@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro
-Evidence → Bayesian Reasoning → Verification → Self-Improvement
+MFR Adaptive Intelligence Core Pro v2.2.0+pro
+Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
-Superior implementation over the original:
+Superior production-grade implementation:
 - Bayesian-style belief updating with Beta prior
 - Proper independence penalty
 - Full audit trail
@@ -11,6 +11,8 @@ Superior implementation over the original:
 - Confidence intervals (approximate)
 - Actionable improvement suggestions
 - Deterministic fingerprinting + versioning
+- Production Decision Layer: Expected Utility, Risk-Adjusted Confidence, Ranked Actions
+- Strict stability contract enforcement
 """
 
 from __future__ import annotations
@@ -39,6 +41,9 @@ PRIOR_STRENGTH = 2.0  # Beta prior strength
 INDEPENDENCE_PENALTY = 0.6  # multiplier for non-independent evidence
 MIN_DECISION_CONFIDENCE = 0.3
 MAX_DECISION_CONFIDENCE = 0.98
+
+# Strict stability values allowed by production contract
+VALID_STABILITY = frozenset({"stable", "provisional", "unstable"})
 
 
 class ClaimStat(TypedDict):
@@ -173,7 +178,7 @@ class IntelligenceRecord:
                 by_source[key] = ev
         deduped = list(by_source.values())
         if len(self.evidence) != len(deduped):
-            audit.append(f"Deduplicated {len(self.evidence)} \u2192 {len(deduped)}")
+            audit.append(f"Deduplicated {len(self.evidence)} → {len(deduped)}")
 
         if not deduped:
             report = self._base_report(analyzed_at, audit)
@@ -186,6 +191,9 @@ class IntelligenceRecord:
                 "missing": ["evidence"],
                 "stability": "unstable",
                 "decision_confidence": MIN_DECISION_CONFIDENCE,
+                "expected_utility": 0.0,
+                "risk_adjusted_confidence": 0.0,
+                "ranked_actions": [],
             })
             report["fingerprint"] = self._fingerprint(report)
             return report
@@ -208,8 +216,6 @@ class IntelligenceRecord:
                 beta += w * (1 - ev.reliability)
             mean = alpha / (alpha + beta) if (alpha + beta) > 0 else 0.5
             # Approximate 95% CI from pure Beta posterior variance.
-            # Weights and reliability are already folded into alpha/beta;
-            # do not divide by sqrt(n) again (that double-counted sample size).
             var = (alpha * beta) / ((alpha + beta) ** 2 * (alpha + beta + 1)) if (alpha + beta) > 0 else 0.25
             std = math.sqrt(max(var, 1e-12))
             ci_low = max(0.0, mean - 1.96 * std)
@@ -237,11 +243,10 @@ class IntelligenceRecord:
             if top["ci_low"] <= second["ci_high"] and second["ci_low"] <= top["ci_high"]:
                 if abs(top["mean"] - second["mean"]) < 0.15:
                     status = "CONFLICTING_EVIDENCE"
-        # Weak top claim with little support → insufficient (even if a competing claim exists)
+        # Weak top claim with little support → insufficient
         if top["mean"] < 0.55 and top["evidence_count"] < 2:
             status = "INSUFFICIENT_EVIDENCE"
         elif top["evidence_count"] == 1 and top["mean"] < 0.7 and status == "PROVISIONAL_FINDING":
-            # Single weak source stays provisional (do not invent stronger certainty)
             status = "PROVISIONAL_FINDING"
 
         suggestions = []
@@ -275,6 +280,81 @@ class IntelligenceRecord:
         else:
             stability = "stable"
 
+        # ── Production Decision Layer (v2.2.0+) ──────────────────────────────
+        # Risk = width of 95% CI (uncertainty)
+        ci_width = top["ci_high"] - top["ci_low"]
+        risk = max(0.0, min(1.0, ci_width))
+
+        # Risk-adjusted confidence: penalize high uncertainty
+        risk_adjusted = confidence * (1.0 - 0.55 * risk)
+        risk_adjusted = max(0.0, min(1.0, risk_adjusted))
+
+        # Expected Utility (simple linear utility of belief under risk)
+        # EU ≈ risk_adjusted_confidence  (can be extended with payoffs later)
+        expected_utility = round(risk_adjusted, 6)
+
+        # Ranked Actions — priority scored for production use
+        ranked_actions: List[Dict[str, Any]] = []
+        priority = 1
+
+        if status == "INSUFFICIENT_EVIDENCE":
+            ranked_actions.append({
+                "priority": priority,
+                "action": "COLLECT_MORE_EVIDENCE",
+                "reason": "Insufficient evidence for any claim",
+                "urgency": "high",
+            })
+            priority += 1
+        elif status == "CONFLICTING_EVIDENCE":
+            ranked_actions.append({
+                "priority": priority,
+                "action": "RESOLVE_CONFLICT",
+                "reason": "Competing claims with overlapping confidence",
+                "urgency": "high",
+            })
+            priority += 1
+
+        if top["evidence_count"] < 3:
+            ranked_actions.append({
+                "priority": priority,
+                "action": "INCREASE_SAMPLE",
+                "reason": f"Only {top['evidence_count']} independent source(s)",
+                "urgency": "medium",
+            })
+            priority += 1
+
+        if any(not e.independent for e in deduped):
+            ranked_actions.append({
+                "priority": priority,
+                "action": "VERIFY_INDEPENDENCE",
+                "reason": "Non-independent evidence present",
+                "urgency": "medium",
+            })
+            priority += 1
+
+        if stability == "stable" and expected_utility >= 0.75:
+            ranked_actions.append({
+                "priority": priority,
+                "action": "PROCEED_WITH_DECISION",
+                "reason": f"Stable finding with expected utility {expected_utility:.3f}",
+                "urgency": "low",
+            })
+        elif stability == "provisional":
+            ranked_actions.append({
+                "priority": priority,
+                "action": "MONITOR_AND_RETEST",
+                "reason": "Provisional stability — re-evaluate with new evidence",
+                "urgency": "medium",
+            })
+
+        if not ranked_actions:
+            ranked_actions.append({
+                "priority": 1,
+                "action": "NO_IMMEDIATE_ACTION",
+                "reason": "No high-priority actions identified",
+                "urgency": "low",
+            })
+
         report = self._base_report(analyzed_at, audit)
         report.update({
             "status": status,
@@ -300,6 +380,10 @@ class IntelligenceRecord:
             "suggestions": suggestions,
             "stability": stability,
             "decision_confidence": round(decision_conf, 6),
+            # New production fields
+            "expected_utility": expected_utility,
+            "risk_adjusted_confidence": round(risk_adjusted, 6),
+            "ranked_actions": ranked_actions,
         })
         report["fingerprint"] = self._fingerprint(report)
         return report
@@ -332,6 +416,8 @@ class IntelligenceRecord:
             "conclusion": report.get("conclusion"),
             "top_claim": report.get("top_claim"),
             "competing_claims": report.get("competing_claims"),
+            "expected_utility": report.get("expected_utility"),
+            "stability": report.get("stability"),
         }
         raw = json.dumps(payload, sort_keys=True, separators=(",", ":"))
         return sha256(raw.encode()).hexdigest()
@@ -346,11 +432,17 @@ def fingerprint(record: IntelligenceRecord) -> str:
 
 
 def validate_analysis_report(report: Any) -> List[str]:
+    """Strict production contract validation."""
     violations = []
     if not isinstance(report, dict):
         return ["report must be a dict"]
-    required = ["version", "record_id", "status", "question", "confidence", "decision_confidence",
-                "stability", "suggestions", "audit_trail", "created_at", "analyzed_at", "fingerprint"]
+    required = [
+        "version", "record_id", "status", "question", "confidence",
+        "decision_confidence", "stability", "suggestions", "audit_trail",
+        "created_at", "analyzed_at", "fingerprint",
+        # Production Decision Layer fields (v2.2.0+)
+        "expected_utility", "risk_adjusted_confidence", "ranked_actions",
+    ]
     for f in required:
         if f not in report:
             violations.append(f"missing required field: {f}")
@@ -363,6 +455,19 @@ def validate_analysis_report(report: Any) -> List[str]:
     dconf = report.get("decision_confidence")
     if not isinstance(dconf, (int, float)) or not math.isfinite(dconf) or not (0.0 <= dconf <= 1.0):
         violations.append("decision_confidence must be a finite number in [0,1]")
+    # Strict stability enum
+    stability = report.get("stability")
+    if stability not in VALID_STABILITY:
+        violations.append(f"invalid stability: {stability} (must be one of {sorted(VALID_STABILITY)})")
+    # Production fields
+    eu = report.get("expected_utility")
+    if not isinstance(eu, (int, float)) or not math.isfinite(eu) or not (0.0 <= eu <= 1.0):
+        violations.append("expected_utility must be a finite number in [0,1]")
+    rac = report.get("risk_adjusted_confidence")
+    if not isinstance(rac, (int, float)) or not math.isfinite(rac) or not (0.0 <= rac <= 1.0):
+        violations.append("risk_adjusted_confidence must be a finite number in [0,1]")
+    if not isinstance(report.get("ranked_actions"), list):
+        violations.append("ranked_actions must be a list")
     fp = report.get("fingerprint", "")
     if not isinstance(fp, str) or len(fp) != 64:
         violations.append("fingerprint must be 64-char hex")
@@ -379,7 +484,7 @@ def analyze_json(raw: str) -> Dict[str, Any]:
 
 
 def _demo() -> None:
-    print("MFR Adaptive Intelligence Core Pro \u2014 Demo")
+    print("MFR Adaptive Intelligence Core Pro — Production Decision Layer Demo")
     rec = IntelligenceRecord(
         question="Is the system healthy?",
         evidence=[
@@ -393,6 +498,12 @@ def _demo() -> None:
     print(f"Status: {report['status']}")
     print(f"Conclusion: {report.get('conclusion')}")
     print(f"Confidence: {report['confidence']}")
+    print(f"Risk-Adjusted Confidence: {report['risk_adjusted_confidence']}")
+    print(f"Expected Utility: {report['expected_utility']}")
+    print(f"Stability: {report['stability']}")
+    print("Ranked Actions:")
+    for action in report["ranked_actions"]:
+        print(f"  [{action['priority']}] {action['action']} ({action['urgency']}) — {action['reason']}")
     print(f"Fingerprint: {report['fingerprint']}")
     print("Demo complete.")
 
@@ -404,7 +515,7 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(
         prog="mfr-core",
-        description="MFR Adaptive Intelligence Core Pro — Evidence → Bayesian Reasoning → Verification → Self-Improvement",
+        description="MFR Adaptive Intelligence Core Pro — Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer",
     )
     parser.add_argument("--version", "-V", action="store_true", help="print version and exit")
     parser.add_argument(
