@@ -1,4 +1,13 @@
 # Changelog
+## [2.1.83+pro] - 2026-11-29
+
+### Added
+- Reject non-finite numbers (NaN, ±Inf) for reliability, weight, and prior_belief (reliability / input validation).
+- Regression test covering NaN/Inf paths in constructors and from_json.
+
+### Verified
+- 37 tests passed. 99% coverage. mypy --strict clean. No functional change to valid analysis paths.
+
 ## [2.1.82+pro] - 2026-11-29
 
 ### Added

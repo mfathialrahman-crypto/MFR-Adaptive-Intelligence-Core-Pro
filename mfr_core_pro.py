@@ -67,10 +67,10 @@ class Evidence:
             raise ValueError("claim must be non-empty")
         if not self.source:
             raise ValueError("source must be non-empty")
-        if not (0.0 <= self.reliability <= 1.0):
-            raise ValueError("reliability must be in [0.0, 1.0]")
-        if self.weight <= 0:
-            raise ValueError("weight must be > 0")
+        if not math.isfinite(self.reliability) or not (0.0 <= self.reliability <= 1.0):
+            raise ValueError("reliability must be a finite number in [0.0, 1.0]")
+        if not math.isfinite(self.weight) or self.weight <= 0:
+            raise ValueError("weight must be a finite number > 0")
         if len(self.claim) > MAX_CLAIM_LENGTH:
             raise ValueError("claim exceeds max length")
         if len(self.source) > MAX_SOURCE_LENGTH:
@@ -92,8 +92,8 @@ class IntelligenceRecord:
             raise ValueError("question must be non-empty")
         if len(self.question) > MAX_QUESTION_LENGTH:
             raise ValueError("question exceeds max length")
-        if not (0.0 <= self.prior_belief <= 1.0):
-            raise ValueError("prior_belief must be in [0.0, 1.0]")
+        if not math.isfinite(self.prior_belief) or not (0.0 <= self.prior_belief <= 1.0):
+            raise ValueError("prior_belief must be a finite number in [0.0, 1.0]")
         if len(self.evidence) > MAX_EVIDENCE_ITEMS:
             raise ValueError("evidence list exceeds maximum")
         # Normalize alternatives

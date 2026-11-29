@@ -21,11 +21,11 @@ def test_evidence_validation():
         Evidence("", "src", 0.5)
     with pytest.raises(ValueError, match="source must be non-empty"):
         Evidence("claim", "", 0.5)
-    with pytest.raises(ValueError, match="reliability must be in"):
+    with pytest.raises(ValueError, match="reliability must be a finite"):
         Evidence("c", "s", 1.1)
-    with pytest.raises(ValueError, match="reliability must be in"):
+    with pytest.raises(ValueError, match="reliability must be a finite"):
         Evidence("c", "s", -0.1)
-    with pytest.raises(ValueError, match="weight must be"):
+    with pytest.raises(ValueError, match="weight must be a finite"):
         Evidence("c", "s", 0.5, weight=0)
     with pytest.raises(ValueError, match="claim exceeds"):
         Evidence("x" * 501, "s", 0.5)
@@ -33,14 +33,35 @@ def test_evidence_validation():
         Evidence("c", "y" * 201, 0.5)
 
 
+def test_non_finite_numbers_rejected():
+    """Regression: NaN and Inf are rejected for reliability, weight, and prior_belief."""
+    with pytest.raises(ValueError, match="reliability must be a finite"):
+        Evidence("c", "s", float("nan"))
+    with pytest.raises(ValueError, match="reliability must be a finite"):
+        Evidence("c", "s", float("inf"))
+    with pytest.raises(ValueError, match="weight must be a finite"):
+        Evidence("c", "s", 0.5, weight=float("nan"))
+    with pytest.raises(ValueError, match="weight must be a finite"):
+        Evidence("c", "s", 0.5, weight=float("inf"))
+    with pytest.raises(ValueError, match="prior_belief must be a finite"):
+        IntelligenceRecord("Q", prior_belief=float("nan"))
+    with pytest.raises(ValueError, match="prior_belief must be a finite"):
+        IntelligenceRecord("Q", prior_belief=float("-inf"))
+    # Also via from_json (Python json.loads accepts NaN by default)
+    with pytest.raises(ValueError, match="reliability must be a finite|evidence\\[0\\]"):
+        IntelligenceRecord.from_json('{"question": "q", "evidence": [{"claim": "c", "source": "s", "reliability": NaN}]}')
+    with pytest.raises(ValueError, match="prior_belief must be a finite"):
+        IntelligenceRecord.from_json('{"question": "q", "prior_belief": Infinity}')
+
+
 def test_record_validation():
     with pytest.raises(ValueError, match="question must be non-empty"):
         IntelligenceRecord("")
     with pytest.raises(ValueError, match="question exceeds"):
         IntelligenceRecord("q" * 1001)
-    with pytest.raises(ValueError, match="prior_belief must be in"):
+    with pytest.raises(ValueError, match="prior_belief must be a finite"):
         IntelligenceRecord("Q", prior_belief=1.1)
-    with pytest.raises(ValueError, match="prior_belief must be in"):
+    with pytest.raises(ValueError, match="prior_belief must be a finite"):
         IntelligenceRecord("Q", prior_belief=-0.1)
     with pytest.raises(ValueError, match="alternative exceeds"):
         IntelligenceRecord("Q", alternatives=["a" * 201])
