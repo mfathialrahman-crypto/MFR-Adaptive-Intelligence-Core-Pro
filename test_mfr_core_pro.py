@@ -393,3 +393,17 @@ def test_cli_permission_error(monkeypatch, capsys, tmp_path):
     assert exc.value.code == 1
     captured = capsys.readouterr()
     assert "permission denied" in captured.err.lower()
+
+def test_cli_json_size_limit(tmp_path, monkeypatch, capsys):
+    """Oversized JSON input is rejected before analysis."""
+    from mfr_core_pro import main, MAX_JSON_BYTES
+    import sys
+    big = tmp_path / "big.json"
+    # Over the limit
+    big.write_text("x" * (MAX_JSON_BYTES + 10))
+    monkeypatch.setattr(sys, "argv", ["mfr-core", "--json", str(big)])
+    with pytest.raises(SystemExit) as exc:
+        main()
+    assert exc.value.code == 1
+    captured = capsys.readouterr()
+    assert "exceeds maximum size" in captured.err
