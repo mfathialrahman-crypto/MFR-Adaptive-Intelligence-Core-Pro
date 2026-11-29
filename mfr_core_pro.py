@@ -33,6 +33,7 @@ MAX_SOURCE_LENGTH = 200
 MAX_QUESTION_LENGTH = 1000
 MAX_ALTERNATIVES = 20
 MAX_ALTERNATIVE_LENGTH = 200
+MAX_JSON_BYTES = 1_000_000  # 1 MiB input limit for CLI JSON
 
 PRIOR_STRENGTH = 2.0  # Beta prior strength
 INDEPENDENCE_PENALTY = 0.6  # multiplier for non-independent evidence
@@ -428,6 +429,8 @@ def main() -> None:
             else:
                 with open(args.json) as f:
                     raw = f.read()
+            if len(raw.encode("utf-8")) > MAX_JSON_BYTES:
+                raise ValueError(f"JSON input exceeds maximum size of {MAX_JSON_BYTES} bytes")
             report = analyze_json(raw)
             if args.validate:
                 violations = validate_analysis_report(report)
