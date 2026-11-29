@@ -1,5 +1,14 @@
 # Changelog
 
+## [2.2.1+pro] - 2026-11-29
+
+### Changed
+- Updated `schemas/analysis.schema.json` to require and fully describe the Production Decision Layer fields (`expected_utility`, `risk_adjusted_confidence`, `ranked_actions`).
+- Added regression test `test_decision_layer_fields_present_and_valid` covering empty and strong-evidence paths plus contract validation.
+
+### Verified
+- 39 tests passed. 99%+ coverage. mypy --strict clean. Schema JSON valid. No functional change to analysis logic.
+
 ## [2.2.0+pro] - 2026-11-29
 
 ### Added — Production Decision Layer
