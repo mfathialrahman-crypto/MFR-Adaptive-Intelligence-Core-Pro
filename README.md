@@ -19,6 +19,23 @@ Zero-dependency public MIT package. Deterministic, auditable, and evidence-first
 - Layers stay separate: this core measures and verifies evidence; it does not invent facts.
 - Public surface is accurate, tested, and competitive. No performance or security claims beyond what the tests demonstrate.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    A[Evidence items<br/>claim + source + reliability] --> B[Deduplicate by source<br/>keep strongest]
+    B --> C[Group by claim]
+    C --> D[Beta posterior update<br/>α, β with independence penalty]
+    D --> E[Mean + 95% CI]
+    E --> F{Status decision}
+    F -->|sufficient coherent| G[PROVISIONAL_FINDING]
+    F -->|overlapping CIs| H[CONFLICTING_EVIDENCE]
+    F -->|weak / empty| I[INSUFFICIENT_EVIDENCE]
+    G --> J[Fingerprint + audit trail]
+    H --> J
+    I --> J
+```
+
 ## Quick start
 
 ```bash
