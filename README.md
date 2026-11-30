@@ -3,16 +3,29 @@
 [![Tests](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/workflows/run-demo.yml/badge.svg)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/workflows/run-demo.yml)
 [![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-2.2.4%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/blob/main/version.py)
+[![Version](https://img.shields.io/badge/version-2.2.5%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/blob/main/version.py)
 
 **Evidence → Bayesian Reasoning → Verification → Self-Improvement**
 
 Transparent adaptive intelligence core of the FathiMind ecosystem.  
 Zero-dependency public MIT package. Deterministic, auditable, and evidence-first.
 
-**Current version:** `2.2.4+pro` (see `version.py`)
+**Current version:** `2.2.5+pro` (see `version.py`)
 
-## Doctrine
+## Architecture (public core)
+
+```mermaid
+flowchart LR
+    Input[IntelligenceRecord JSON] --> Validate[Input limits & type checks]
+    Validate --> Group[Group by claim]
+    Group --> Beta[Beta prior update<br/>+ independence penalty]
+    Beta --> Quality[Evidence quality metrics]
+    Quality --> Alts[Alternative support scoring]
+    Alts --> Decision[Decision layer<br/>EU · risk-adjusted conf · ranked actions]
+    Decision --> Report[Signed analysis report<br/>fingerprint + audit trail]
+```
+
+Every report is deterministic, versioned, and contract-validated. Additive fields (evidence_quality, alternative_support) are safe for consumers.
 
 - No strong recommendation at low confidence.
 - Every decision is a replayable trace (fingerprint + full audit trail).

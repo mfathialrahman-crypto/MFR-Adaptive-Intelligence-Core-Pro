@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.4+pro
+MFR Adaptive Intelligence Core Pro v2.2.5+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -163,6 +163,16 @@ class IntelligenceRecord:
                 "top_claim": None,
                 "competing_claims": [],
                 "alternatives": list(self.alternatives),
+                "alternative_support": [
+                    {"alternative": a, "support_score": 0.0, "matching_count": 0, "matching_evidence": []}
+                    for a in self.alternatives
+                ],
+                "evidence_quality": {
+                    "unique_sources": 0,
+                    "independence_ratio": 0.0,
+                    "avg_reliability": 0.0,
+                    "total_evidence": 0,
+                },
                 "suggestions": ["Add independent high-reliability evidence"],
                 "audit_trail": [{"step": "analyze", "note": "no evidence"}],
                 "created_at": self.created_at,
@@ -252,6 +262,39 @@ class IntelligenceRecord:
         if not suggestions:
             suggestions.append("Continue monitoring and re-analyze on new evidence")
 
+        # Evidence quality metrics
+        unique_sources = len({e.source for e in self.evidence})
+        independence_ratio = sum(1 for e in self.evidence if e.independent) / max(len(self.evidence), 1)
+        avg_reliability = sum(e.reliability for e in self.evidence) / max(len(self.evidence), 1)
+        evidence_quality = {
+            "unique_sources": unique_sources,
+            "independence_ratio": round(independence_ratio, 4),
+            "avg_reliability": round(avg_reliability, 4),
+            "total_evidence": len(self.evidence),
+        }
+
+        # Alternative support scoring (claim text contains alternative, weighted by reliability)
+        alternative_support: List[Dict[str, Any]] = []
+        for alt in self.alternatives:
+            alt_l = alt.lower().strip()
+            matching = []
+            support_w = 0.0
+            total_w_alt = 0.0
+            for e in self.evidence:
+                w = e.weight * e.reliability * (INDEPENDENCE_PENALTY if not e.independent else 1.0)
+                total_w_alt += w
+                if alt_l and alt_l in e.claim.lower():
+                    support_w += w
+                    matching.append({"source": e.source, "reliability": e.reliability, "claim": e.claim})
+            score = support_w / total_w_alt if total_w_alt > 0 else 0.0
+            alternative_support.append({
+                "alternative": alt,
+                "support_score": round(score, 4),
+                "matching_count": len(matching),
+                "matching_evidence": matching[:5],
+            })
+        alternative_support.sort(key=lambda x: x["support_score"], reverse=True)
+
         report = {
             "version": VERSION,
             "record_id": self.record_id,
@@ -264,10 +307,14 @@ class IntelligenceRecord:
             "top_claim": top,
             "competing_claims": stats[1:5],
             "alternatives": list(self.alternatives),
+            "alternative_support": alternative_support,
+            "evidence_quality": evidence_quality,
             "suggestions": suggestions,
             "audit_trail": [
                 {"step": "group_by_claim", "claims": len(stats)},
                 {"step": "beta_update", "top_mean": top["mean"]},
+                {"step": "evidence_quality", "unique_sources": unique_sources, "independence_ratio": independence_ratio},
+                {"step": "alternative_scoring", "scored": len(alternative_support)},
                 {"step": "decision_layer", "eu": expected_utility},
             ],
             "created_at": self.created_at,

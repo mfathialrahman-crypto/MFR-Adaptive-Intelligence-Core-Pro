@@ -65,6 +65,29 @@
         }
       },
       "description": "Priority-ordered actionable recommendations."
+    },
+    "evidence_quality": {
+      "type": "object",
+      "description": "Summary of evidence diversity and reliability.",
+      "properties": {
+        "unique_sources": { "type": "integer", "minimum": 0 },
+        "independence_ratio": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "avg_reliability": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+        "total_evidence": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "alternative_support": {
+      "type": "array",
+      "description": "Alternatives ranked by weighted claim-text support.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "alternative": { "type": "string" },
+          "support_score": { "type": "number", "minimum": 0.0, "maximum": 1.0 },
+          "matching_count": { "type": "integer", "minimum": 0 },
+          "matching_evidence": { "type": "array" }
+        }
+      }
     }
   },
   "additionalProperties": true

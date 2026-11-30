@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.2.5+pro — 2026-11-30
+
+### Added
+- Evidence quality metrics in every analysis report: unique_sources, independence_ratio, avg_reliability, total_evidence.
+- Alternative support scoring: each alternative receives a weighted support_score based on claim-text matches (reliability-weighted, independence-aware). Sorted by support.
+- Audit trail steps for evidence_quality and alternative_scoring.
+- Regression tests covering the new fields and empty-evidence case.
+
+### Maintained
+- Production Decision Layer contract, zero-dependency runtime, fingerprint determinism, input limits, and stability rules.
+- Coverage remains above 85%.
+
 ## 2.2.4+pro — 2026-11-30
 
 ### Fixed

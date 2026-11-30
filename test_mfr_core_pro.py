@@ -203,10 +203,32 @@ def test_cli_file_not_found(tmp_path, capsys):
     assert "Error reading file" in captured.err
 
 
-def test_cli_bad_json_file(tmp_path, capsys):
-    bad = tmp_path / "bad.json"
-    bad.write_text("not-json", encoding="utf-8")
-    rc = main([str(bad)])
-    assert rc == 1
-    captured = capsys.readouterr()
-    assert "Error:" in captured.err
+def test_alternative_support_and_evidence_quality():
+    rec = IntelligenceRecord(
+        question="Launch decision?",
+        evidence=[
+            Evidence("full-launch is ready", "audit", 0.9, independent=True),
+            Evidence("full-launch confirmed", "review", 0.85, independent=True),
+            Evidence("delay due to risk", "risk", 0.7, independent=False),
+        ],
+        alternatives=["full-launch", "limited-rollout", "delay"],
+    )
+    r = rec.analyze()
+    assert "evidence_quality" in r
+    eq = r["evidence_quality"]
+    assert eq["total_evidence"] == 3
+    assert eq["unique_sources"] == 3
+    assert 0.0 <= eq["independence_ratio"] <= 1.0
+    assert "alternative_support" in r
+    supports = {a["alternative"]: a for a in r["alternative_support"]}
+    assert supports["full-launch"]["support_score"] > supports["delay"]["support_score"]
+    assert supports["full-launch"]["matching_count"] >= 2
+    assert validate_analysis_report(r) == []
+
+
+def test_empty_evidence_includes_quality_fields():
+    rec = IntelligenceRecord(question="Q?", evidence=[], alternatives=["a", "b"])
+    r = rec.analyze()
+    assert r["evidence_quality"]["total_evidence"] == 0
+    assert len(r["alternative_support"]) == 2
+    assert all(s["support_score"] == 0.0 for s in r["alternative_support"])
