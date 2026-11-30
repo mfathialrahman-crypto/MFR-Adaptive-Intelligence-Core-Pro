@@ -1,4 +1,5 @@
 """Core regression tests for MFR Adaptive Intelligence Core Pro."""
+from mfr_core_pro import MAX_CLAIM_LENGTH, MAX_SOURCE_LENGTH, MAX_QUESTION_LENGTH, MAX_EVIDENCE_ITEMS, MAX_ALTERNATIVES, MAX_ALTERNATIVE_LENGTH, MAX_JSON_BYTES
 import json
 import math
 import pytest
@@ -77,7 +78,7 @@ def test_cli_help():
 
 
 def test_cli_demo_runs():
-    assert main(["demo"]) == 0
+    assert main(["--demo"]) == 0
 
 
 def test_fingerprint_deterministic():
@@ -156,3 +157,56 @@ def test_conflicting_status_triggered():
     # Means should be close enough to possibly conflict or at least not crash
     assert r["status"] in ("CONFLICTING_EVIDENCE", "PROVISIONAL_FINDING", "INSUFFICIENT_EVIDENCE")
     assert validate_analysis_report(r) == []
+
+
+def test_length_limits():
+    with pytest.raises(ValueError, match="claim exceeds"):
+        Evidence("x" * (MAX_CLAIM_LENGTH + 1), "src", 0.5)
+    with pytest.raises(ValueError, match="source exceeds"):
+        Evidence("c", "s" * (MAX_SOURCE_LENGTH + 1), 0.5)
+    with pytest.raises(ValueError, match="question exceeds"):
+        IntelligenceRecord(question="q" * (MAX_QUESTION_LENGTH + 1))
+    with pytest.raises(ValueError, match="too many evidence"):
+        IntelligenceRecord(question="q", evidence=[Evidence("c", "s", 0.5)] * (MAX_EVIDENCE_ITEMS + 1))
+    with pytest.raises(ValueError, match="too many alternatives"):
+        IntelligenceRecord(question="q", alternatives=["a"] * (MAX_ALTERNATIVES + 1))
+    with pytest.raises(ValueError, match="invalid alternative"):
+        IntelligenceRecord(question="q", alternatives=[" " * 5])
+    with pytest.raises(ValueError, match="invalid alternative"):
+        IntelligenceRecord(question="q", alternatives=["x" * (MAX_ALTERNATIVE_LENGTH + 1)])
+
+
+def test_from_json_validation_errors():
+    with pytest.raises(ValueError, match="JSON input exceeds"):
+        IntelligenceRecord.from_json("x" * (MAX_JSON_BYTES + 10))
+    with pytest.raises(ValueError, match="question must be non-empty"):
+        IntelligenceRecord.from_json('{"question": "   "}')
+    with pytest.raises(ValueError, match="prior_belief must be a finite"):
+        IntelligenceRecord.from_json('{"question": "q", "prior_belief": "bad"}')
+    with pytest.raises(ValueError, match="alternatives must be a list"):
+        IntelligenceRecord.from_json('{"question": "q", "alternatives": {}}')
+    with pytest.raises(ValueError, match="alternatives items must be strings"):
+        IntelligenceRecord.from_json('{"question": "q", "alternatives": [1]}')
+    with pytest.raises(ValueError, match="evidence must be a list"):
+        IntelligenceRecord.from_json('{"question": "q", "evidence": {}}')
+    with pytest.raises(ValueError, match="evidence item must be object"):
+        IntelligenceRecord.from_json('{"question": "q", "evidence": ["not-obj"]}')
+    with pytest.raises(ValueError):
+        IntelligenceRecord.from_json('{"question": "q", "evidence": [{"claim": "", "source": "s", "reliability": 0.5}]}')
+
+
+def test_cli_file_not_found(tmp_path, capsys):
+    missing = tmp_path / "nope.json"
+    rc = main([str(missing)])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "Error reading file" in captured.err
+
+
+def test_cli_bad_json_file(tmp_path, capsys):
+    bad = tmp_path / "bad.json"
+    bad.write_text("not-json", encoding="utf-8")
+    rc = main([str(bad)])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "Error:" in captured.err
