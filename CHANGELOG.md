@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.5+pro — 2026-11-30
+
+### Improved
+- Added regression tests for evidence weight/source edges, non-finite prior_belief, invalid report fields, CLI --demo --validate, and high-confidence stability path.
+- Coverage on core module raised to ~95%.
+
+### Maintained
+- Production Decision Layer contract, zero-dependency runtime, fingerprint determinism, and stability rules.
+
 ## 2.2.4+pro — 2026-11-30
 
 ### Fixed
