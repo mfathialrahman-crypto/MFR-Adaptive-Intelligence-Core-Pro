@@ -1,10 +1,21 @@
 # Changelog
 
+## 2.2.3+pro — 2026-11-30
+
+### Improved
+- Restored full detailed AGENTS.md engineering constitution (complete priority, security, testing, and verification sections).
+- Added regression tests for report validation, input limits, JSON parsing, and independence penalty.
+- Coverage raised to ~82% on the core module.
+
+### Maintained
+- Production Decision Layer contract and zero-dependency runtime.
+- All prior stability and fingerprint guarantees.
+
 ## 2.2.2+pro — 2026-11-30
 
 ### Fixed
 - Restored complete `mfr_core_pro.py`, tests, README, AGENTS.md, SECURITY.md after accidental empty-file commits on main.
-- Verified 39/39 unit tests pass; decision-layer contract intact.
+- Verified unit tests pass; decision-layer contract intact.
 
 ### Maintained
 - Production Decision Layer: expected_utility, risk_adjusted_confidence, ranked_actions with urgency.

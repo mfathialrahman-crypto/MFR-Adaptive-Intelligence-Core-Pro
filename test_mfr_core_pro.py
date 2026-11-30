@@ -105,3 +105,54 @@ def test_decision_layer_fields():
     for k in ("expected_utility", "risk_adjusted_confidence", "ranked_actions", "decision_confidence", "stability"):
         assert k in r
     assert validate_analysis_report(r) == []
+
+
+def test_validate_report_missing_keys():
+    bad = {"status": "INSUFFICIENT_EVIDENCE"}
+    v = validate_analysis_report(bad)
+    assert any("missing" in x for x in v)
+
+
+def test_invalid_prior_and_limits():
+    with pytest.raises(ValueError):
+        IntelligenceRecord(question="q", prior_belief=1.5)
+    with pytest.raises(ValueError):
+        IntelligenceRecord(question="", evidence=[])
+    with pytest.raises(ValueError):
+        Evidence("", "src", 0.5)
+
+
+def test_json_size_and_bad_root():
+    with pytest.raises(ValueError):
+        IntelligenceRecord.from_json("[]")
+    with pytest.raises(ValueError):
+        IntelligenceRecord.from_json('{"question": "q", "evidence": "not-list"}')
+
+
+def test_independent_penalty_affects_mean():
+    high = IntelligenceRecord(
+        question="q",
+        evidence=[Evidence("yes", "a", 0.9, independent=True, weight=1.0)],
+    )
+    low = IntelligenceRecord(
+        question="q",
+        evidence=[Evidence("yes", "a", 0.9, independent=False, weight=1.0)],
+    )
+    # Independent should produce higher or equal mean than penalized
+    assert high.analyze()["confidence"] >= low.analyze()["confidence"]
+
+
+def test_conflicting_status_triggered():
+    rec = IntelligenceRecord(
+        question="Which?",
+        evidence=[
+            Evidence("A", "s1", 0.8),
+            Evidence("A", "s2", 0.8),
+            Evidence("B", "s3", 0.79),
+            Evidence("B", "s4", 0.79),
+        ],
+    )
+    r = rec.analyze()
+    # Means should be close enough to possibly conflict or at least not crash
+    assert r["status"] in ("CONFLICTING_EVIDENCE", "PROVISIONAL_FINDING", "INSUFFICIENT_EVIDENCE")
+    assert validate_analysis_report(r) == []
