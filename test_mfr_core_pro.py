@@ -210,3 +210,69 @@ def test_cli_bad_json_file(tmp_path, capsys):
     assert rc == 1
     captured = capsys.readouterr()
     assert "Error:" in captured.err
+
+
+def test_evidence_weight_and_source_edges():
+    with pytest.raises(ValueError, match="weight must be a finite"):
+        Evidence("c", "s", 0.5, weight=0.0)
+    with pytest.raises(ValueError, match="weight must be a finite"):
+        Evidence("c", "s", 0.5, weight=float("nan"))
+    with pytest.raises(ValueError, match="source must be non-empty"):
+        Evidence("c", "", 0.5)
+    with pytest.raises(ValueError, match="source must be non-empty"):
+        Evidence("c", "   ", 0.5)
+
+
+def test_prior_belief_nan():
+    with pytest.raises(ValueError, match="prior_belief must be a finite"):
+        IntelligenceRecord(question="q", prior_belief=float("nan"))
+    with pytest.raises(ValueError, match="prior_belief must be a finite"):
+        IntelligenceRecord(question="q", prior_belief=float("inf"))
+
+
+def test_validate_report_invalid_fields():
+    bad = {
+        "version": "x",
+        "record_id": "id",
+        "status": "BAD_STATUS",
+        "question": "q",
+        "confidence": 1.5,
+        "decision_confidence": -0.1,
+        "stability": "invalid",
+        "suggestions": [],
+        "audit_trail": [],
+        "created_at": "t",
+        "analyzed_at": "t",
+        "fingerprint": "a" * 64,
+        "expected_utility": 2.0,
+        "risk_adjusted_confidence": 0.5,
+        "ranked_actions": "not-list",
+    }
+    v = validate_analysis_report(bad)
+    assert any("invalid status" in x for x in v)
+    assert any("confidence must be finite" in x for x in v)
+    assert any("decision_confidence must be finite" in x for x in v)
+    assert any("invalid stability" in x for x in v)
+    assert any("expected_utility must be finite" in x for x in v)
+    assert any("ranked_actions must be a list" in x for x in v)
+
+
+def test_cli_demo_with_validate():
+    assert main(["--demo", "--validate"]) == 0
+
+
+def test_stable_high_confidence_path():
+    rec = IntelligenceRecord(
+        question="High confidence?",
+        evidence=[
+            Evidence("yes", "a", 0.99, independent=True),
+            Evidence("yes", "b", 0.98, independent=True),
+            Evidence("yes", "c", 0.97, independent=True),
+            Evidence("yes", "d", 0.96, independent=True),
+        ],
+    )
+    r = rec.analyze()
+    assert r["status"] == "PROVISIONAL_FINDING"
+    assert r["stability"] in ("stable", "provisional")
+    assert r["conclusion"] == "yes"
+    assert validate_analysis_report(r) == []
