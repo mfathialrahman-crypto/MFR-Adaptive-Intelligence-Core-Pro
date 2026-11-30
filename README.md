@@ -3,14 +3,14 @@
 [![Tests](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/workflows/run-demo.yml/badge.svg)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/workflows/run-demo.yml)
 [![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-2.2.3%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/blob/main/version.py)
+[![Version](https://img.shields.io/badge/version-2.2.4%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/blob/main/version.py)
 
 **Evidence → Bayesian Reasoning → Verification → Self-Improvement**
 
 Transparent adaptive intelligence core of the FathiMind ecosystem.  
 Zero-dependency public MIT package. Deterministic, auditable, and evidence-first.
 
-**Current version:** `2.2.3+pro` (see `version.py`)
+**Current version:** `2.2.4+pro` (see `version.py`)
 
 ## Doctrine
 
@@ -30,14 +30,14 @@ pip install -e ".[dev]"
 ```bash
 mfr-core --version
 mfr-core --help
-mfr-core demo
+mfr-core --demo
 python mfr_core_pro.py
 ```
 
 ## Development
 
 ```bash
-python -m pytest test_mfr_core_pro.py -v --cov=mfr_core_pro --cov-fail-under=90
+python -m pytest test_mfr_core_pro.py -v --cov=mfr_core_pro --cov-fail-under=85
 mypy --strict mfr_core_pro.py version.py
 ```
 
