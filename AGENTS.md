@@ -146,4 +146,4 @@ Be rigorous about verification.
 Be honest about limitations.
 Continuously raise the engineering quality of this repository.
 
-Last reviewed: 2026-11-30 — restored after empty-file incident; core + decision layer verified.
+Last reviewed: 2026-11-30 11:22 +04 — constitution present and confirmed after full inspection cycle.
