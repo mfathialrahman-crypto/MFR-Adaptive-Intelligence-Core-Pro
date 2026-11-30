@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.2+pro
+MFR Adaptive Intelligence Core Pro v2.2.4+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -317,10 +317,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     import argparse
     import sys
     parser = argparse.ArgumentParser(prog="mfr-core", description="MFR Adaptive Intelligence Core Pro")
-    parser.add_argument("--version", action="store_true")
+    parser.add_argument("--version", action="store_true", help="Print version and exit")
     parser.add_argument("--validate", action="store_true", help="Validate report contract")
-    parser.add_argument("demo", nargs="?", const=True, default=False)
-    parser.add_argument("json_file", nargs="?", default=None)
+    parser.add_argument("--demo", action="store_true", help="Run the built-in production-readiness demo")
+    parser.add_argument("json_file", nargs="?", default=None, help="Path to JSON IntelligenceRecord (or use stdin)")
     args = parser.parse_args(argv)
     if args.version:
         print(VERSION)
