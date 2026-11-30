@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed in repository: 2026-11-30 19:46 +04 (cycle: local clone verification — tests 20 passed / 92% cov. AGENTS.md present and saved. No P0/P1. Stability, security, functional correctness verified.)*
+*Last reviewed and confirmed in repository: 2026-11-30 22:30 +04 (cycle: edge-case validation tests added — tests 22 passed / 93% cov. AGENTS.md present and saved. No P0/P1. Stability, security, functional correctness verified. Weight and source edge cases now regression-protected.)*

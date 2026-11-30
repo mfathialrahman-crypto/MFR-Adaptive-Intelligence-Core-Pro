@@ -210,3 +210,21 @@ def test_cli_bad_json_file(tmp_path, capsys):
     assert rc == 1
     captured = capsys.readouterr()
     assert "Error:" in captured.err
+
+
+def test_weight_validation():
+    with pytest.raises(ValueError, match="weight must be a finite number > 0"):
+        Evidence("c", "s", 0.5, weight=0.0)
+    with pytest.raises(ValueError, match="weight must be a finite number > 0"):
+        Evidence("c", "s", 0.5, weight=-1.0)
+    with pytest.raises(ValueError, match="weight must be a finite number > 0"):
+        Evidence("c", "s", 0.5, weight=float("inf"))
+    with pytest.raises(ValueError, match="weight must be a finite number > 0"):
+        Evidence("c", "s", 0.5, weight=float("nan"))
+    e = Evidence("c", "s", 0.5, weight=1.5)
+    assert e.weight == 1.5
+
+
+def test_empty_source_after_strip():
+    with pytest.raises(ValueError, match="source must be non-empty"):
+        Evidence("claim", "   ", 0.5)
