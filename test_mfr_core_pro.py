@@ -1,4 +1,5 @@
 """Core regression tests for MFR Adaptive Intelligence Core Pro."""
+from pathlib import Path
 import json
 import math
 import pytest
@@ -105,3 +106,38 @@ def test_decision_layer_fields():
     for k in ("expected_utility", "risk_adjusted_confidence", "ranked_actions", "decision_confidence", "stability"):
         assert k in r
     assert validate_analysis_report(r) == []
+
+
+def test_from_json_rejects_oversized():
+    big = "x" * 1_000_001
+    with pytest.raises(ValueError):
+        IntelligenceRecord.from_json(big)
+
+
+def test_from_json_rejects_bad_root():
+    with pytest.raises(ValueError):
+        IntelligenceRecord.from_json("[]")
+
+
+def test_independence_penalty_lowers_weight():
+    e_ind = Evidence("yes", "a", 0.9, independent=True, weight=1.0)
+    e_dep = Evidence("yes", "b", 0.9, independent=False, weight=1.0)
+    rec1 = IntelligenceRecord(question="Q", evidence=[e_ind, e_ind])
+    rec2 = IntelligenceRecord(question="Q", evidence=[e_dep, e_dep])
+    r1 = rec1.analyze()
+    r2 = rec2.analyze()
+    # Dependent evidence should not produce a higher mean than independent
+    assert r1["confidence"] >= r2["confidence"]
+
+
+def test_cli_with_sample_file(tmp_path):
+    src = Path("sample_record.json")
+    assert src.exists()
+    code = main([str(src)])
+    assert code == 0
+
+
+def test_validate_report_detects_missing_key():
+    bad = {"status": "INSUFFICIENT_EVIDENCE"}
+    v = validate_analysis_report(bad)
+    assert any("missing" in x for x in v)
