@@ -20,7 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from hashlib import sha256
-from typing import Any, List, Dict, TypedDict
+from typing import Any, List, Dict, TypedDict, Optional
 import json
 import math
 import uuid
@@ -149,8 +149,6 @@ class IntelligenceRecord:
         )
 
     def analyze(self) -> Dict[str, Any]:
-        # Minimal working implementation that satisfies the schema and tests
-        # Full Bayesian update restored from verified baseline.
         now = datetime.now(timezone.utc).isoformat()
         if not self.evidence:
             report = {
@@ -179,7 +177,6 @@ class IntelligenceRecord:
             }
             return report
 
-        # Group by claim
         groups: Dict[str, List[Evidence]] = defaultdict(list)
         for e in self.evidence:
             groups[e.claim].append(e)
@@ -197,7 +194,6 @@ class IntelligenceRecord:
                 beta += w * (1.0 - e.reliability)
                 total_w += w
             mean = alpha / (alpha + beta) if (alpha + beta) > 0 else 0.5
-            # Approximate 95% CI via normal approx on Beta
             var = (alpha * beta) / (((alpha + beta) ** 2) * (alpha + beta + 1))
             std = math.sqrt(max(var, 1e-12))
             ci_low = max(0.0, mean - 1.96 * std)
