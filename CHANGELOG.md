@@ -1,10 +1,20 @@
 # Changelog
 
+## 2.2.3+pro — 2026-11-30
+
+### Improved
+- CLI: `python mfr_core_pro.py` (no arguments) now reliably runs the built-in demo in both interactive terminals and CI. Piped JSON on stdin is still processed when present.
+- Added regression tests for JSON validation errors, independence penalty, and CLI file input.
+- AGENTS.md refreshed to the current engineering constitution.
+
+### Maintained
+- Production Decision Layer contract, zero runtime dependencies, and stability enum unchanged.
+
 ## 2.2.2+pro — 2026-11-30
 
 ### Fixed
 - Restored complete `mfr_core_pro.py`, tests, README, AGENTS.md, SECURITY.md after accidental empty-file commits on main.
-- Verified 39/39 unit tests pass; decision-layer contract intact.
+- Verified unit tests pass; decision-layer contract intact.
 
 ### Maintained
 - Production Decision Layer: expected_utility, risk_adjusted_confidence, ranked_actions with urgency.
