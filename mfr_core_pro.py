@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.2+pro
+MFR Adaptive Intelligence Core Pro v2.2.3+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -325,7 +325,24 @@ def main(argv: Optional[List[str]] = None) -> int:
     if args.version:
         print(VERSION)
         return 0
-    if args.demo or (not args.json_file and not sys.stdin.isatty()):
+    # Prefer piped JSON when present; otherwise run the built-in demo.
+    # This keeps `python mfr_core_pro.py` useful in both interactive terminals and CI.
+    if not args.demo and not args.json_file and not sys.stdin.isatty():
+        raw = sys.stdin.read()
+        if raw.strip():
+            try:
+                report = analyze_json(raw)
+                print(json.dumps(report, indent=2, ensure_ascii=False))
+                if args.validate:
+                    v = validate_analysis_report(report)
+                    if v:
+                        print("VALIDATION FAILURES:", v, file=sys.stderr)
+                        return 1
+                return 0
+            except Exception as e:
+                print(f"Error: {e}", file=sys.stderr)
+                return 1
+    if args.demo or not args.json_file:
         sample = IntelligenceRecord(
             question="Is the system production-ready for decision support?",
             evidence=[
