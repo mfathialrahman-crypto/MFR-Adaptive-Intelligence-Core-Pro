@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed in repository: 2026-12-01 21:35 +04 (cycle: local pytest 29 passed / 97% cov, mypy --strict clean. Added tests for empty source, continue-monitoring suggestion path, invalid status validation, CLI JSON-file success, and stdin path. Coverage 97%. Stability preserved.)*
+*Last reviewed and confirmed in repository: 2026-12-01 23:40 +04 (cycle: local pytest 31 passed / 99% cov, mypy --strict clean. Added tests covering CLI validation-failure branches. Coverage 99%. Stability preserved.)*
