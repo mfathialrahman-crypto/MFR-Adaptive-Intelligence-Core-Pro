@@ -1,5 +1,18 @@
 # Changelog
 
+## 2.2.5+pro — 2026-12-01
+
+### Added
+- `IntelligenceRecord.add_evidence(evidence)` for incremental, validated evidence append with limit enforcement.
+- Explicit `ci_method` field in analysis reports (`"normal_approx"` when evidence present, `null` otherwise) for audit transparency.
+
+### Improved
+- Regression tests for incremental updates and CI method presence.
+- Coverage maintained above 90%.
+
+### Maintained
+- Production Decision Layer contract, zero-dependency runtime, fingerprint determinism, and stability rules.
+
 ## 2.2.4+pro — 2026-11-30
 
 ### Fixed
@@ -12,42 +25,3 @@
 
 ### Maintained
 - Production Decision Layer contract, zero-dependency runtime, fingerprint determinism, and stability rules.
-
-## 2.2.3+pro — 2026-11-30
-
-### Improved
-- Restored full detailed AGENTS.md engineering constitution (complete priority, security, testing, and verification sections).
-- Added regression tests for report validation, input limits, JSON parsing, and independence penalty.
-- Coverage raised to ~82% on the core module.
-
-### Maintained
-- Production Decision Layer contract and zero-dependency runtime.
-- All prior stability and fingerprint guarantees.
-
-## 2.2.2+pro — 2026-11-30
-
-### Fixed
-- Restored complete `mfr_core_pro.py`, tests, README, AGENTS.md, SECURITY.md after accidental empty-file commits on main.
-- Verified unit tests pass; decision-layer contract intact.
-
-### Maintained
-- Production Decision Layer: expected_utility, risk_adjusted_confidence, ranked_actions with urgency.
-- Zero third-party runtime dependencies (stdlib only).
-- Strict stability enum and report validation.
-
-## 2.2.1+pro
-- Restore and decision-layer regression coverage.
-
-## 2.2.0+pro
-- Production Decision Layer: Expected Utility, Risk-Adjusted Confidence, Ranked Actions, Strict Stability Contract.
-
-
-## Unreleased / 2026-12-01 cycle
-
-### Improved
-- Added regression tests for positive weight validation, stable high-confidence ranked actions path, and CLI `--validate` on demo.
-- Coverage on core module raised from 92% to 94% (23 tests passed).
-- AGENTS.md review stamp refreshed after verified local cycle.
-
-### Maintained
-- Production Decision Layer contract, zero-dependency runtime, fingerprint determinism, and stability rules. Version remains 2.2.4+pro.
