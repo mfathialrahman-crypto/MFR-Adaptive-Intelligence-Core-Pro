@@ -246,9 +246,25 @@ def test_cli_demo_validate_success():
     assert main(["--demo", "--validate"]) == 0
 
 
-def test_cli_validate_on_bad_report(tmp_path, capsys):
-    # Create a JSON that produces a report we can force-validate failure? 
-    # Or just exercise the path by mocking? Simpler: use a minimal that works, but check failure path separately.
-    # The validate failure in main is when validate returns non-empty.
-    # For coverage of 355,358-364 we need the error return paths.
-    pass  # covered partially by existing error tests
+def test_cli_validate_on_bad_report(monkeypatch, capsys):
+    def force_fail(report):
+        return ["forced contract violation"]
+    monkeypatch.setattr("mfr_core_pro.validate_analysis_report", force_fail)
+    rc = main(["--demo", "--validate"])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "VALIDATION FAILURES" in captured.err
+
+
+def test_ranked_actions_contract_strict():
+    rec = IntelligenceRecord(question="q?", evidence=[Evidence("yes", "s", 0.9)])
+    r = rec.analyze()
+    assert validate_analysis_report(r) == []
+    bad = dict(r)
+    bad["ranked_actions"] = [{"priority": 0, "action": "x", "reason": "y", "urgency": "critical"}]
+    v = validate_analysis_report(bad)
+    assert any("priority" in x for x in v)
+    assert any("urgency" in x for x in v)
+    bad2 = dict(r)
+    bad2["ranked_actions"] = "not-a-list"
+    assert any("must be a list" in x for x in validate_analysis_report(bad2))
