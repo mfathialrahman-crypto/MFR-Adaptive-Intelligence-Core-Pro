@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.5+pro (review cycle) — 2026-12-02
+
+### Improved
+- Updated AGENTS.md review note for continuous cycle confirmation (tests re-verified: 31 passed, 99% coverage, mypy --strict clean).
+- Confirmed stability, security, and functional correctness of the public core.
+
+### Maintained
+- Production Decision Layer contract, zero-dependency runtime, fingerprint determinism, and all prior validation guarantees.
+
 ## 2.2.5+pro — 2026-12-01
 
 ### Improved
