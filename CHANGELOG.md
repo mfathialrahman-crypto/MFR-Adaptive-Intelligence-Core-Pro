@@ -45,8 +45,8 @@
 ## Unreleased / 2026-12-01 cycle
 
 ### Improved
-- Added regression tests for positive weight validation, stable high-confidence ranked actions path, and CLI `--validate` on demo.
-- Coverage on core module raised from 92% to 94% (23 tests passed).
+- Added regression tests for empty source rejection, continue-monitoring suggestion path (high support + low risk), invalid status in validate, CLI JSON-file success path, and stdin input path.
+- Coverage on core module raised from 94% to 97% (29 tests passed).
 - AGENTS.md review stamp refreshed after verified local cycle.
 
 ### Maintained

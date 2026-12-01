@@ -246,9 +246,86 @@ def test_cli_demo_validate_success():
     assert main(["--demo", "--validate"]) == 0
 
 
-def test_cli_validate_on_bad_report(tmp_path, capsys):
-    # Create a JSON that produces a report we can force-validate failure? 
-    # Or just exercise the path by mocking? Simpler: use a minimal that works, but check failure path separately.
-    # The validate failure in main is when validate returns non-empty.
-    # For coverage of 355,358-364 we need the error return paths.
-    pass  # covered partially by existing error tests
+
+def test_empty_source_rejected():
+    with pytest.raises(ValueError, match="source must be non-empty"):
+        Evidence("claim", "   ", 0.8)
+
+
+def test_continue_monitoring_suggestion_path():
+    # High evidence count and low risk -> Continue monitoring suggestion
+    rec = IntelligenceRecord(
+        question="Well supported?",
+        evidence=[
+            Evidence("yes", f"src-{i}", 0.99, independent=True, weight=2.0)
+            for i in range(8)
+        ],
+    )
+    r = rec.analyze()
+    assert any("Continue monitoring" in s for s in r["suggestions"])
+    assert validate_analysis_report(r) == []
+
+
+def test_validate_invalid_status():
+    report = {
+        "version": "x",
+        "record_id": "1",
+        "status": "UNKNOWN",
+        "question": "q",
+        "confidence": 0.5,
+        "decision_confidence": 0.5,
+        "stability": "stable",
+        "suggestions": [],
+        "audit_trail": [],
+        "created_at": "t",
+        "analyzed_at": "t",
+        "fingerprint": "f",
+        "expected_utility": 0.5,
+        "risk_adjusted_confidence": 0.5,
+        "ranked_actions": [],
+    }
+    v = validate_analysis_report(report)
+    assert any("invalid status" in x for x in v)
+
+
+def test_cli_json_file_success(tmp_path, capsys):
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps({
+        "question": "Is it ready?",
+        "evidence": [{"claim": "yes", "source": "test", "reliability": 0.9}],
+    }), encoding="utf-8")
+    rc = main([str(good)])
+    assert rc == 0
+    captured = capsys.readouterr()
+    assert "status" in captured.out
+    data = json.loads(captured.out)
+    assert validate_analysis_report(data) == []
+
+
+def test_cli_json_file_with_validate_success(tmp_path):
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps({
+        "question": "Is it ready?",
+        "evidence": [
+            {"claim": "yes", "source": "a", "reliability": 0.95},
+            {"claim": "yes", "source": "b", "reliability": 0.94},
+            {"claim": "yes", "source": "c", "reliability": 0.93},
+        ],
+    }), encoding="utf-8")
+    assert main([str(good), "--validate"]) == 0
+
+
+def test_cli_stdin_path(capsys, monkeypatch):
+    import io
+    import sys
+    raw = json.dumps({
+        "question": "stdin test?",
+        "evidence": [{"claim": "yes", "source": "stdin", "reliability": 0.8}],
+    })
+    monkeypatch.setattr(sys, "stdin", io.StringIO(raw))
+    # Force non-tty
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
+    rc = main([])
+    assert rc == 0
+    captured = capsys.readouterr()
+    assert "status" in captured.out
