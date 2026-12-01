@@ -1,1 +1,1 @@
-VERSION = "2.2.4+pro"
+VERSION = "2.2.5+pro"
