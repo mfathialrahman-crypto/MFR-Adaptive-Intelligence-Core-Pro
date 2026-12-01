@@ -329,3 +329,30 @@ def test_cli_stdin_path(capsys, monkeypatch):
     assert rc == 0
     captured = capsys.readouterr()
     assert "status" in captured.out
+
+
+def test_cli_demo_validate_failure(monkeypatch, capsys):
+    """Cover validation failure branch in --demo path."""
+    def fake_validate(_report):
+        return ["forced failure"]
+    monkeypatch.setattr("mfr_core_pro.validate_analysis_report", fake_validate)
+    rc = main(["--demo", "--validate"])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "VALIDATION FAILURES" in captured.err
+
+
+def test_cli_json_validate_failure(tmp_path, monkeypatch, capsys):
+    """Cover validation failure branch in JSON file path."""
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps({
+        "question": "Is it ready?",
+        "evidence": [{"claim": "yes", "source": "a", "reliability": 0.9}],
+    }), encoding="utf-8")
+    def fake_validate(_report):
+        return ["forced failure"]
+    monkeypatch.setattr("mfr_core_pro.validate_analysis_report", fake_validate)
+    rc = main([str(good), "--validate"])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "VALIDATION FAILURES" in captured.err
