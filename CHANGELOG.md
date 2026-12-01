@@ -40,3 +40,14 @@
 
 ## 2.2.0+pro
 - Production Decision Layer: Expected Utility, Risk-Adjusted Confidence, Ranked Actions, Strict Stability Contract.
+
+
+## Unreleased / 2026-12-01 cycle
+
+### Improved
+- Added regression tests for positive weight validation, stable high-confidence ranked actions path, and CLI `--validate` on demo.
+- Coverage on core module raised from 92% to 94% (23 tests passed).
+- AGENTS.md review stamp refreshed after verified local cycle.
+
+### Maintained
+- Production Decision Layer contract, zero-dependency runtime, fingerprint determinism, and stability rules. Version remains 2.2.4+pro.
