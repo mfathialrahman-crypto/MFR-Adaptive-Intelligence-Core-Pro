@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.2.5+pro — 2026-12-01
+
+### Improved
+- Added regression tests covering CLI validation-failure branches (--demo --validate and JSON-file --validate).
+- Core module coverage raised to 99%+ (remaining line is the __main__ guard).
+- Updated AGENTS.md review note for the current cycle.
+
+### Maintained
+- Production Decision Layer contract, zero-dependency runtime, fingerprint determinism, and stability rules.
+- All prior input validation, error handling, and audit guarantees.
+
 ## 2.2.4+pro — 2026-11-30
 
 ### Fixed
@@ -40,14 +51,3 @@
 
 ## 2.2.0+pro
 - Production Decision Layer: Expected Utility, Risk-Adjusted Confidence, Ranked Actions, Strict Stability Contract.
-
-
-## Unreleased / 2026-12-01 cycle
-
-### Improved
-- Added regression tests for empty source rejection, continue-monitoring suggestion path (high support + low risk), invalid status in validate, CLI JSON-file success path, and stdin input path.
-- Coverage on core module raised from 94% to 97% (29 tests passed).
-- AGENTS.md review stamp refreshed after verified local cycle.
-
-### Maintained
-- Production Decision Layer contract, zero-dependency runtime, fingerprint determinism, and stability rules. Version remains 2.2.4+pro.
