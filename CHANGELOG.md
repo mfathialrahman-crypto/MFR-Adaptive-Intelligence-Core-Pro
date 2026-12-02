@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.2.5+pro — 2026-12-03 (cycle 02:25 +04)
+
+### Verified
+- Fresh local verification: 32 tests passed, 99% coverage on mfr_core_pro.py (only __main__ guard uncovered), mypy --strict clean.
+- AGENTS.md review stamp refreshed. Constitution consistent.
+
+### Maintained
+- All prior contracts, zero-dependency runtime, and decision layer.
+
 ## 2.2.5+pro — 2026-12-03
 
 ### Improved
