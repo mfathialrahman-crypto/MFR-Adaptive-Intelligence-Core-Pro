@@ -1,3 +1,13 @@
+## 2.2.6+pro — 2026-12-03 (cycle)
+
+### Improved
+- IntelligenceRecord.from_json now preserves optional created_at (and record_id already preserved) for better audit replayability when re-analyzing historical records.
+- Added regression test test_from_json_preserves_created_at_and_record_id.
+- Version bumped; 33 tests pass, mypy --strict clean, coverage remains ~99%.
+
+### Maintained
+- All prior contracts, zero-dependency runtime, decision layer, and stability rules.
+
 # Changelog
 
 ## 2.2.5+pro — 2026-12-03 (cycle 02:25 +04)
