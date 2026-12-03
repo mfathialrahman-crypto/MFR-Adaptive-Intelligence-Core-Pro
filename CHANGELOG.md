@@ -1,3 +1,14 @@
+## 2.2.7+pro — 2026-12-03 (cycle)
+
+### Fixed
+- IntelligenceRecord.from_json now correctly preserves optional created_at (and record_id) for replayable audit trails. Previously claimed in 2.2.6 but not implemented in source.
+- Added regression tests test_from_json_preserves_created_at_and_record_id and test_from_json_rejects_invalid_created_at.
+- Aligned module docstring version with version.py.
+- Version bump; tests and mypy verified.
+
+### Maintained
+- All prior contracts, zero-dependency runtime, decision layer, and stability rules.
+
 ## 2.2.6+pro — 2026-12-03 (cycle)
 
 ### Improved
