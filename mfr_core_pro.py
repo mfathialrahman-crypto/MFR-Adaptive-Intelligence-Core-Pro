@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.8+pro
+MFR Adaptive Intelligence Core Pro v2.2.10+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -255,14 +255,17 @@ class IntelligenceRecord:
         decision_confidence = max(MIN_DECISION_CONFIDENCE, min(MAX_DECISION_CONFIDENCE, risk_adjusted))
 
         ranked_actions: List[Dict[str, Any]] = []
+        candidates = []
         if status == "INSUFFICIENT_EVIDENCE":
-            ranked_actions.append({"priority": 1, "action": "Gather more independent evidence", "reason": "Low support", "urgency": "high"})
+            candidates.append({"action": "Gather more independent evidence", "reason": "Low support", "urgency": "high"})
         if status == "CONFLICTING_EVIDENCE":
-            ranked_actions.append({"priority": 1, "action": "Resolve conflicting claims", "reason": "Competing evidence", "urgency": "high"})
+            candidates.append({"action": "Resolve conflicting claims", "reason": "Competing evidence", "urgency": "high"})
         if stability != "stable":
-            ranked_actions.append({"priority": 2, "action": "Increase evidence independence", "reason": "Stability not yet stable", "urgency": "medium"})
-        if not ranked_actions:
-            ranked_actions.append({"priority": 1, "action": "Proceed with monitoring", "reason": f"Stable utility {expected_utility:.3f}", "urgency": "low"})
+            candidates.append({"action": "Increase evidence independence", "reason": "Stability not yet stable", "urgency": "medium"})
+        if not candidates:
+            candidates.append({"action": "Proceed with monitoring", "reason": f"Stable utility {expected_utility:.3f}", "urgency": "low"})
+        for i, cand in enumerate(candidates, start=1):
+            ranked_actions.append({"priority": i, **cand})
 
         suggestions = []
         if top["evidence_count"] < 3:
