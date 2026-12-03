@@ -1,3 +1,17 @@
+## 2.2.10+pro — 2026-12-04 (cycle)
+
+### Improved
+- Ranked actions now use sequential unique priorities (1, 2, …) instead of possible duplicate priority 1 when multiple conditions trigger. Improves action clarity and ranking determinism.
+- Aligned module docstring, CHANGELOG, README, and pyproject.toml with version.py (previous cycle had partial alignment).
+- Version bump to 2.2.10+pro.
+
+### Verified
+- Local verification: 36 tests passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1 issues. Constitution stamp refreshed.
+
+### Maintained
+- All prior contracts, zero-dependency runtime, decision layer, and stability rules.
+
 ## 2.2.8+pro — 2026-12-03 (cycle)
 
 ### Improved
