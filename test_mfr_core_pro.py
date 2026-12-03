@@ -82,11 +82,14 @@ def test_cli_demo_runs():
 
 
 def test_fingerprint_deterministic():
-    a = fingerprint("q", ["c1", "c2"], 0.5)
-    b = fingerprint("q", ["c2", "c1"], 0.5)
+    evid = [
+        {"claim": "c1", "source": "s", "reliability": 0.8, "independent": True, "weight": 1.0},
+        {"claim": "c2", "source": "s", "reliability": 0.7, "independent": True, "weight": 1.0},
+    ]
+    a = fingerprint("q", evid, 0.5)
+    b = fingerprint("q", list(reversed(evid)), 0.5)
     assert a == b
     assert len(a) == 64
-
 
 def test_clamp_and_bad_reliability():
     with pytest.raises(ValueError):
@@ -405,3 +408,41 @@ def test_from_json_rejects_invalid_created_at():
             "created_at": "   ",
             "evidence": [],
         }))
+
+
+def test_fingerprint_includes_full_evidence_details():
+    """Regression: different reliability/source/weight must produce different fingerprints."""
+    base = IntelligenceRecord(
+        question="Same question?",
+        evidence=[Evidence("yes", "src-a", 0.9, independent=True, weight=1.0)],
+        alternatives=["alt1"],
+        prior_belief=0.5,
+    )
+    different_rel = IntelligenceRecord(
+        question="Same question?",
+        evidence=[Evidence("yes", "src-a", 0.1, independent=True, weight=1.0)],
+        alternatives=["alt1"],
+        prior_belief=0.5,
+    )
+    different_source = IntelligenceRecord(
+        question="Same question?",
+        evidence=[Evidence("yes", "src-b", 0.9, independent=True, weight=1.0)],
+        alternatives=["alt1"],
+        prior_belief=0.5,
+    )
+    different_alt = IntelligenceRecord(
+        question="Same question?",
+        evidence=[Evidence("yes", "src-a", 0.9, independent=True, weight=1.0)],
+        alternatives=["alt2"],
+        prior_belief=0.5,
+    )
+    fp_base = base.analyze()["fingerprint"]
+    fp_rel = different_rel.analyze()["fingerprint"]
+    fp_src = different_source.analyze()["fingerprint"]
+    fp_alt = different_alt.analyze()["fingerprint"]
+    assert len(fp_base) == 64
+    assert fp_base != fp_rel
+    assert fp_base != fp_src
+    assert fp_base != fp_alt
+    # Deterministic on re-analyze
+    assert fp_base == base.analyze()["fingerprint"]

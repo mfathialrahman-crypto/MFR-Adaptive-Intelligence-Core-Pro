@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.7+pro
+MFR Adaptive Intelligence Core Pro v2.2.8+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -176,7 +176,7 @@ class IntelligenceRecord:
                 "audit_trail": [{"step": "analyze", "note": "no evidence"}],
                 "created_at": self.created_at,
                 "analyzed_at": now,
-                "fingerprint": fingerprint(self.question, [], self.prior_belief),
+                "fingerprint": fingerprint(self.question, [], self.prior_belief, self.alternatives),
                 "missing": ["evidence"],
                 "expected_utility": 0.0,
                 "risk_adjusted_confidence": 0.0,
@@ -281,7 +281,21 @@ class IntelligenceRecord:
             ],
             "created_at": self.created_at,
             "analyzed_at": now,
-            "fingerprint": fingerprint(self.question, [e.claim for e in self.evidence], self.prior_belief),
+            "fingerprint": fingerprint(
+                self.question,
+                [
+                    {
+                        "claim": e.claim,
+                        "source": e.source,
+                        "reliability": e.reliability,
+                        "independent": e.independent,
+                        "weight": e.weight,
+                    }
+                    for e in self.evidence
+                ],
+                self.prior_belief,
+                self.alternatives,
+            ),
             "missing": [],
             "expected_utility": expected_utility,
             "risk_adjusted_confidence": round(risk_adjusted, 6),
@@ -290,8 +304,39 @@ class IntelligenceRecord:
         return report
 
 
-def fingerprint(question: str, claims: List[str], prior: float) -> str:
-    payload = json.dumps({"q": question, "c": sorted(claims), "p": prior, "v": VERSION}, sort_keys=True, separators=(",", ":"))
+def fingerprint(question: str, evidence_items: List[Dict[str, Any]], prior: float, alternatives: Optional[List[str]] = None) -> str:
+    """Deterministic fingerprint of the full decision input for replayable audit trails.
+
+    Includes question, prior, sorted alternatives, and canonical evidence
+    (claim, source, reliability, independent, weight). Same inputs always
+    produce the same hash; different reliabilities/sources produce different hashes.
+    """
+    alts = sorted(alternatives or [])
+    # Canonicalize evidence for stable ordering
+    canon_evidence = sorted(
+        [
+            {
+                "claim": e["claim"],
+                "source": e["source"],
+                "reliability": round(float(e["reliability"]), 6),
+                "independent": bool(e["independent"]),
+                "weight": round(float(e["weight"]), 6),
+            }
+            for e in evidence_items
+        ],
+        key=lambda x: (x["claim"], x["source"], x["reliability"], x["weight"]),
+    )
+    payload = json.dumps(
+        {
+            "q": question,
+            "e": canon_evidence,
+            "a": alts,
+            "p": round(float(prior), 6),
+            "v": VERSION,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
     return sha256(payload.encode("utf-8")).hexdigest()
 
 

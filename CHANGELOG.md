@@ -1,3 +1,14 @@
+## 2.2.8+pro — 2026-12-03 (cycle)
+
+### Improved
+- Fingerprint now covers the full decision input (question, prior, alternatives, and canonical evidence with claim/source/reliability/independent/weight). Different reliabilities, sources, or alternatives produce different fingerprints, strengthening replayable audit trails.
+- Added regression test test_fingerprint_includes_full_evidence_details.
+- Version bump; prior contracts preserved.
+
+### Maintained
+- All prior decision-layer, validation, and zero-dependency guarantees.
+
+
 ## 2.2.7+pro — 2026-12-03 (cycle)
 
 ### Fixed
