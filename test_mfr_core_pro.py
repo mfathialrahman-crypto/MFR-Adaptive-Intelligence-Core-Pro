@@ -373,3 +373,35 @@ def test_cli_stdin_when_tty(capsys, monkeypatch):
     assert "status" in captured.out
     data = json.loads(captured.out)
     assert validate_analysis_report(data) == []
+
+
+def test_from_json_preserves_created_at_and_record_id():
+    """Regression: optional created_at and record_id must be preserved for audit replay."""
+    raw = json.dumps({
+        "question": "preserve timestamps?",
+        "record_id": "fixed-id-123",
+        "created_at": "2026-01-15T10:00:00+00:00",
+        "evidence": [{"claim": "yes", "source": "src", "reliability": 0.8}],
+    })
+    rec = IntelligenceRecord.from_json(raw)
+    assert rec.record_id == "fixed-id-123"
+    assert rec.created_at == "2026-01-15T10:00:00+00:00"
+    report = rec.analyze()
+    assert report["created_at"] == "2026-01-15T10:00:00+00:00"
+    assert report["record_id"] == "fixed-id-123"
+
+
+def test_from_json_rejects_invalid_created_at():
+    """Reject non-string or empty created_at when provided."""
+    with pytest.raises(ValueError, match="created_at"):
+        IntelligenceRecord.from_json(json.dumps({
+            "question": "q",
+            "created_at": 12345,
+            "evidence": [],
+        }))
+    with pytest.raises(ValueError, match="created_at"):
+        IntelligenceRecord.from_json(json.dumps({
+            "question": "q",
+            "created_at": "   ",
+            "evidence": [],
+        }))
