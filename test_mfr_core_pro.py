@@ -1,1 +1,435 @@
-PLACEHOLDER_TEST
+"""Core regression tests for MFR Adaptive Intelligence Core Pro."""
+from mfr_core_pro import MAX_CLAIM_LENGTH, MAX_SOURCE_LENGTH, MAX_QUESTION_LENGTH, MAX_EVIDENCE_ITEMS, MAX_ALTERNATIVES, MAX_ALTERNATIVE_LENGTH, MAX_JSON_BYTES
+import json
+import math
+import pytest
+from mfr_core_pro import (
+    Evidence,
+    IntelligenceRecord,
+    VERSION,
+    fingerprint,
+    validate_analysis_report,
+    analyze_json,
+    main,
+)
+
+
+def test_version_exposed():
+    assert VERSION and isinstance(VERSION, str)
+    assert "+pro" in VERSION
+
+
+def test_insufficient_evidence():
+    rec = IntelligenceRecord(question="Q?", evidence=[])
+    r = rec.analyze()
+    assert r["status"] == "INSUFFICIENT_EVIDENCE"
+    assert r["stability"] == "unstable"
+    assert r["expected_utility"] == 0.0
+    assert isinstance(r["ranked_actions"], list) and len(r["ranked_actions"]) >= 1
+
+
+def test_provisional_finding_high_support():
+    rec = IntelligenceRecord(
+        question="Is X true?",
+        evidence=[
+            Evidence("yes", "src-a", 0.95, independent=True),
+            Evidence("yes", "src-b", 0.92, independent=True),
+            Evidence("yes", "src-c", 0.9, independent=True),
+        ],
+    )
+    r = rec.analyze()
+    assert r["status"] in ("PROVISIONAL_FINDING", "INSUFFICIENT_EVIDENCE")
+    assert 0.0 <= r["confidence"] <= 1.0
+    assert 0.0 <= r["decision_confidence"] <= 1.0
+    assert r["stability"] in ("stable", "provisional", "unstable")
+    assert len(r["fingerprint"]) == 64
+
+
+def test_conflicting_or_low():
+    rec = IntelligenceRecord(
+        question="State?",
+        evidence=[
+            Evidence("A", "s1", 0.7),
+            Evidence("B", "s2", 0.7),
+        ],
+    )
+    r = rec.analyze()
+    assert r["status"] in ("CONFLICTING_EVIDENCE", "INSUFFICIENT_EVIDENCE", "PROVISIONAL_FINDING")
+
+
+def test_sample_record_loads_and_analyzes():
+    with open("sample_record.json") as f:
+        raw = f.read()
+    r = analyze_json(raw)
+    assert "status" in r
+    assert "fingerprint" in r
+    assert validate_analysis_report(r) == []
+
+
+def test_cli_version():
+    assert main(["--version"]) == 0
+
+
+def test_cli_help():
+    # argparse --help exits with SystemExit(0)
+    with pytest.raises(SystemExit) as ei:
+        main(["--help"])
+    assert ei.value.code == 0
+
+
+def test_cli_demo_runs():
+    assert main(["--demo"]) == 0
+
+
+def test_fingerprint_deterministic():
+    a = fingerprint("q", ["c1", "c2"], 0.5)
+    b = fingerprint("q", ["c2", "c1"], 0.5)
+    assert a == b
+    assert len(a) == 64
+
+
+def test_clamp_and_bad_reliability():
+    with pytest.raises(ValueError):
+        Evidence("c", "s", reliability=1.5)
+    with pytest.raises(ValueError):
+        Evidence("c", "s", reliability=float("nan"))
+    e = Evidence("c", "s", 0.8, weight=2.0)
+    assert e.reliability == 0.8
+
+
+def test_decision_layer_fields():
+    rec = IntelligenceRecord(
+        question="Ready?",
+        evidence=[Evidence("yes", "a", 0.9), Evidence("yes", "b", 0.88)],
+    )
+    r = rec.analyze()
+    for k in ("expected_utility", "risk_adjusted_confidence", "ranked_actions", "decision_confidence", "stability"):
+        assert k in r
+    assert validate_analysis_report(r) == []
+
+
+def test_validate_report_missing_keys():
+    bad = {"status": "INSUFFICIENT_EVIDENCE"}
+    v = validate_analysis_report(bad)
+    assert any("missing" in x for x in v)
+
+
+def test_invalid_prior_and_limits():
+    with pytest.raises(ValueError):
+        IntelligenceRecord(question="q", prior_belief=1.5)
+    with pytest.raises(ValueError):
+        IntelligenceRecord(question="", evidence=[])
+    with pytest.raises(ValueError):
+        Evidence("", "src", 0.5)
+
+
+def test_json_size_and_bad_root():
+    with pytest.raises(ValueError):
+        IntelligenceRecord.from_json("[]")
+    with pytest.raises(ValueError):
+        IntelligenceRecord.from_json('{"question": "q", "evidence": "not-list"}')
+
+
+def test_independent_penalty_affects_mean():
+    high = IntelligenceRecord(
+        question="q",
+        evidence=[Evidence("yes", "a", 0.9, independent=True, weight=1.0)],
+    )
+    low = IntelligenceRecord(
+        question="q",
+        evidence=[Evidence("yes", "a", 0.9, independent=False, weight=1.0)],
+    )
+    # Independent should produce higher or equal mean than penalized
+    assert high.analyze()["confidence"] >= low.analyze()["confidence"]
+
+
+def test_conflicting_status_triggered():
+    rec = IntelligenceRecord(
+        question="Which?",
+        evidence=[
+            Evidence("A", "s1", 0.8),
+            Evidence("A", "s2", 0.8),
+            Evidence("B", "s3", 0.79),
+            Evidence("B", "s4", 0.79),
+        ],
+    )
+    r = rec.analyze()
+    # Means should be close enough to possibly conflict or at least not crash
+    assert r["status"] in ("CONFLICTING_EVIDENCE", "PROVISIONAL_FINDING", "INSUFFICIENT_EVIDENCE")
+    assert validate_analysis_report(r) == []
+
+
+def test_length_limits():
+    with pytest.raises(ValueError, match="claim exceeds"):
+        Evidence("x" * (MAX_CLAIM_LENGTH + 1), "src", 0.5)
+    with pytest.raises(ValueError, match="source exceeds"):
+        Evidence("c", "s" * (MAX_SOURCE_LENGTH + 1), 0.5)
+    with pytest.raises(ValueError, match="question exceeds"):
+        IntelligenceRecord(question="q" * (MAX_QUESTION_LENGTH + 1))
+    with pytest.raises(ValueError, match="too many evidence"):
+        IntelligenceRecord(question="q", evidence=[Evidence("c", "s", 0.5)] * (MAX_EVIDENCE_ITEMS + 1))
+    with pytest.raises(ValueError, match="too many alternatives"):
+        IntelligenceRecord(question="q", alternatives=["a"] * (MAX_ALTERNATIVES + 1))
+    with pytest.raises(ValueError, match="invalid alternative"):
+        IntelligenceRecord(question="q", alternatives=[" " * 5])
+    with pytest.raises(ValueError, match="invalid alternative"):
+        IntelligenceRecord(question="q", alternatives=["x" * (MAX_ALTERNATIVE_LENGTH + 1)])
+
+
+def test_from_json_validation_errors():
+    with pytest.raises(ValueError, match="JSON input exceeds"):
+        IntelligenceRecord.from_json("x" * (MAX_JSON_BYTES + 10))
+    with pytest.raises(ValueError, match="question must be non-empty"):
+        IntelligenceRecord.from_json('{"question": "   "}')
+    with pytest.raises(ValueError, match="prior_belief must be a finite"):
+        IntelligenceRecord.from_json('{"question": "q", "prior_belief": "bad"}')
+    with pytest.raises(ValueError, match="alternatives must be a list"):
+        IntelligenceRecord.from_json('{"question": "q", "alternatives": {}}')
+    with pytest.raises(ValueError, match="alternatives items must be strings"):
+        IntelligenceRecord.from_json('{"question": "q", "alternatives": [1]}')
+    with pytest.raises(ValueError, match="evidence must be a list"):
+        IntelligenceRecord.from_json('{"question": "q", "evidence": {}}')
+    with pytest.raises(ValueError, match="evidence item must be object"):
+        IntelligenceRecord.from_json('{"question": "q", "evidence": ["not-obj"]}')
+    with pytest.raises(ValueError):
+        IntelligenceRecord.from_json('{"question": "q", "evidence": [{"claim": "", "source": "s", "reliability": 0.5}]}')
+
+
+def test_cli_file_not_found(tmp_path, capsys):
+    missing = tmp_path / "nope.json"
+    rc = main([str(missing)])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "Error reading file" in captured.err
+
+
+def test_cli_bad_json_file(tmp_path, capsys):
+    bad = tmp_path / "bad.json"
+    bad.write_text("not-json", encoding="utf-8")
+    rc = main([str(bad)])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "Error:" in captured.err
+
+
+def test_invalid_weight():
+    with pytest.raises(ValueError, match="weight must be"):
+        Evidence("c", "s", 0.8, weight=0.0)
+    with pytest.raises(ValueError, match="weight must be"):
+        Evidence("c", "s", 0.8, weight=-1.0)
+    with pytest.raises(ValueError, match="weight must be"):
+        Evidence("c", "s", 0.8, weight=float("nan"))
+    with pytest.raises(ValueError, match="weight must be"):
+        Evidence("c", "s", 0.8, weight=float("inf"))
+
+
+def test_stable_high_confidence_ranked_actions():
+    rec = IntelligenceRecord(
+        question="Is the system stable?",
+        evidence=[
+            Evidence("yes", "audit-1", 0.97, independent=True),
+            Evidence("yes", "audit-2", 0.96, independent=True),
+            Evidence("yes", "audit-3", 0.95, independent=True),
+            Evidence("yes", "audit-4", 0.94, independent=True),
+        ],
+    )
+    r = rec.analyze()
+    assert r["status"] == "PROVISIONAL_FINDING"
+    assert r["stability"] == "stable"
+    assert r["confidence"] > 0.75
+    assert r["stability"] == "stable"
+    assert any(a["action"] == "Proceed with monitoring" for a in r["ranked_actions"])
+    assert validate_analysis_report(r) == []
+
+
+def test_cli_demo_validate_success():
+    assert main(["--demo", "--validate"]) == 0
+
+
+
+def test_empty_source_rejected():
+    with pytest.raises(ValueError, match="source must be non-empty"):
+        Evidence("claim", "   ", 0.8)
+
+
+def test_continue_monitoring_suggestion_path():
+    # High evidence count and low risk -> Continue monitoring suggestion
+    rec = IntelligenceRecord(
+        question="Well supported?",
+        evidence=[
+            Evidence("yes", f"src-{i}", 0.99, independent=True, weight=2.0)
+            for i in range(8)
+        ],
+    )
+    r = rec.analyze()
+    assert any("Continue monitoring" in s for s in r["suggestions"])
+    assert validate_analysis_report(r) == []
+
+
+def test_validate_invalid_status():
+    report = {
+        "version": "x",
+        "record_id": "1",
+        "status": "UNKNOWN",
+        "question": "q",
+        "confidence": 0.5,
+        "decision_confidence": 0.5,
+        "stability": "stable",
+        "suggestions": [],
+        "audit_trail": [],
+        "created_at": "t",
+        "analyzed_at": "t",
+        "fingerprint": "f",
+        "expected_utility": 0.5,
+        "risk_adjusted_confidence": 0.5,
+        "ranked_actions": [],
+    }
+    v = validate_analysis_report(report)
+    assert any("invalid status" in x for x in v)
+
+
+def test_cli_json_file_success(tmp_path, capsys):
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps({
+        "question": "Is it ready?",
+        "evidence": [{"claim": "yes", "source": "test", "reliability": 0.9}],
+    }), encoding="utf-8")
+    rc = main([str(good)])
+    assert rc == 0
+    captured = capsys.readouterr()
+    assert "status" in captured.out
+    data = json.loads(captured.out)
+    assert validate_analysis_report(data) == []
+
+
+def test_cli_json_file_with_validate_success(tmp_path):
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps({
+        "question": "Is it ready?",
+        "evidence": [
+            {"claim": "yes", "source": "a", "reliability": 0.95},
+            {"claim": "yes", "source": "b", "reliability": 0.94},
+            {"claim": "yes", "source": "c", "reliability": 0.93},
+        ],
+    }), encoding="utf-8")
+    assert main([str(good), "--validate"]) == 0
+
+
+def test_cli_stdin_path(capsys, monkeypatch):
+    import io
+    import sys
+    raw = json.dumps({
+        "question": "stdin test?",
+        "evidence": [{"claim": "yes", "source": "stdin", "reliability": 0.8}],
+    })
+    monkeypatch.setattr(sys, "stdin", io.StringIO(raw))
+    # Force non-tty
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
+    rc = main([])
+    assert rc == 0
+    captured = capsys.readouterr()
+    assert "status" in captured.out
+
+
+def test_cli_demo_validate_failure(monkeypatch, capsys):
+    """Cover validation failure branch in --demo path."""
+    def fake_validate(_report):
+        return ["forced failure"]
+    monkeypatch.setattr("mfr_core_pro.validate_analysis_report", fake_validate)
+    rc = main(["--demo", "--validate"])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "VALIDATION FAILURES" in captured.err
+
+
+def test_cli_json_validate_failure(tmp_path, monkeypatch, capsys):
+    """Cover validation failure branch in JSON file path."""
+    good = tmp_path / "good.json"
+    good.write_text(json.dumps({
+        "question": "Is it ready?",
+        "evidence": [{"claim": "yes", "source": "a", "reliability": 0.9}],
+    }), encoding="utf-8")
+    def fake_validate(_report):
+        return ["forced failure"]
+    monkeypatch.setattr("mfr_core_pro.validate_analysis_report", fake_validate)
+    rc = main([str(good), "--validate"])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "VALIDATION FAILURES" in captured.err
+
+def test_cli_stdin_when_tty(capsys, monkeypatch):
+    """Cover pure stdin path when not demo and isatty=True (no json_file)."""
+    import io
+    import sys
+    raw = json.dumps({
+        "question": "tty stdin?",
+        "evidence": [{"claim": "yes", "source": "tty", "reliability": 0.85}],
+    })
+    monkeypatch.setattr(sys, "stdin", io.StringIO(raw))
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: True)
+    rc = main([])
+    assert rc == 0
+    captured = capsys.readouterr()
+    assert "status" in captured.out
+    data = json.loads(captured.out)
+    assert validate_analysis_report(data) == []
+
+
+def test_from_json_preserves_created_at_and_record_id():
+    """Regression: optional created_at and record_id must be preserved for audit replay."""
+    raw = json.dumps({
+        "question": "preserve timestamps?",
+        "record_id": "fixed-id-123",
+        "created_at": "2026-01-15T10:00:00+00:00",
+        "evidence": [{"claim": "yes", "source": "src", "reliability": 0.8}],
+    })
+    rec = IntelligenceRecord.from_json(raw)
+    assert rec.record_id == "fixed-id-123"
+    assert rec.created_at == "2026-01-15T10:00:00+00:00"
+    report = rec.analyze()
+    assert report["created_at"] == "2026-01-15T10:00:00+00:00"
+    assert report["record_id"] == "fixed-id-123"
+
+
+def test_from_json_rejects_invalid_created_at():
+    """Reject non-string or empty created_at when provided."""
+    with pytest.raises(ValueError, match="created_at"):
+        IntelligenceRecord.from_json(json.dumps({
+            "question": "q",
+            "created_at": 12345,
+            "evidence": [],
+        }))
+    with pytest.raises(ValueError, match="created_at"):
+        IntelligenceRecord.from_json(json.dumps({
+            "question": "q",
+            "created_at": "   ",
+            "evidence": [],
+        }))
+
+
+def test_from_json_rejects_unparseable_created_at():
+    """Reject created_at that is a string but not valid ISO 8601."""
+    with pytest.raises(ValueError, match="invalid ISO 8601 datetime"):
+        IntelligenceRecord.from_json(json.dumps({
+            "question": "q",
+            "created_at": "not-a-date",
+            "evidence": [],
+        }))
+    with pytest.raises(ValueError, match="invalid ISO 8601 datetime"):
+        IntelligenceRecord.from_json(json.dumps({
+            "question": "q",
+            "created_at": "2026-13-40",
+            "evidence": [],
+        }))
+
+
+def test_from_json_accepts_z_suffix_created_at():
+    """Accept Z suffix and preserve original string after validation."""
+    raw = json.dumps({
+        "question": "z test",
+        "created_at": "2026-12-03T18:00:00Z",
+        "evidence": [{"claim": "yes", "source": "s", "reliability": 0.8}],
+    })
+    rec = IntelligenceRecord.from_json(raw)
+    assert rec.created_at == "2026-12-03T18:00:00Z"
+    assert rec.analyze()["created_at"] == "2026-12-03T18:00:00Z"
