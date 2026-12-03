@@ -1,3 +1,16 @@
+## 2.2.8+pro — 2026-12-03 (cycle)
+
+### Improved
+- Stricter validation of optional created_at in IntelligenceRecord.from_json: must be parseable ISO 8601 datetime (Z accepted). Improves audit-trail reliability.
+- Added regression tests for unparseable created_at rejection and Z-suffix acceptance.
+- Version bump to 2.2.8+pro.
+
+### Verified
+- Local verification: tests pass, mypy --strict clean. Review stamp refreshed (2026-12-03 22:29 +04).
+
+### Maintained
+- All prior contracts, zero-dependency runtime, decision layer, and stability rules.
+
 ## 2.2.7+pro — 2026-12-03 (cycle)
 
 ### Fixed
