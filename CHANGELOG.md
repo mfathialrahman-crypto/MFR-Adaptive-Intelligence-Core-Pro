@@ -6,6 +6,10 @@
 - Aligned module docstring version with version.py.
 - Version bump; tests and mypy verified.
 
+### Verified
+- Local verification cycle: 34 tests passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- AGENTS.md review stamp refreshed (2026-12-03 20:34 +04). Constitution consistent. No P0/P1.
+
 ### Maintained
 - All prior contracts, zero-dependency runtime, decision layer, and stability rules.
 
