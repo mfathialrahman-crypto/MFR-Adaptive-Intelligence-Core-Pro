@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.5+pro
+MFR Adaptive Intelligence Core Pro v2.2.7+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -140,12 +140,21 @@ class IntelligenceRecord:
                     weight=float(item.get("weight", 1.0)),
                 )
             )
+        created_at_raw = data.get("created_at")
+        if created_at_raw is not None:
+            if not isinstance(created_at_raw, str) or not created_at_raw.strip():
+                raise ValueError("created_at must be a non-empty string if provided")
+            created_at = created_at_raw.strip()
+        else:
+            created_at = None
+
         return cls(
             question=question,
             evidence=evidence,
             alternatives=[a.strip() for a in alts if a.strip()],
             prior_belief=float(prior),
             record_id=str(data.get("record_id") or uuid.uuid4()),
+            created_at=created_at if created_at is not None else datetime.now(timezone.utc).isoformat(),
         )
 
     def analyze(self) -> Dict[str, Any]:
