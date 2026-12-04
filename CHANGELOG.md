@@ -1,3 +1,17 @@
+## 2.2.11+pro — 2026-12-05 (cycle)
+
+### Improved
+- Fingerprint now incorporates a canonical representation of every evidence item (claim, source, reliability, independent flag, weight). Distinct evidence details produce distinct fingerprints, strengthening the replayable audit trail required by the doctrine.
+- Added regression test confirming different reliabilities yield different fingerprints while order independence is preserved.
+- Version bump to 2.2.11+pro; all surface references aligned.
+
+### Verified
+- Local verification: 36 tests passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1 issues. Constitution stamp refreshed.
+
+### Maintained
+- All prior contracts, zero-dependency runtime, decision layer, and stability rules.
+
 ## 2.2.10+pro — 2026-12-04 (cycle)
 
 ### Improved

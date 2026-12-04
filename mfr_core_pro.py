@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.10+pro
+MFR Adaptive Intelligence Core Pro v2.2.11+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -187,7 +187,7 @@ class IntelligenceRecord:
                 "audit_trail": [{"step": "analyze", "note": "no evidence"}],
                 "created_at": self.created_at,
                 "analyzed_at": now,
-                "fingerprint": fingerprint(self.question, [], self.prior_belief),
+                "fingerprint": fingerprint(self.question, self.evidence, self.prior_belief),
                 "missing": ["evidence"],
                 "expected_utility": 0.0,
                 "risk_adjusted_confidence": 0.0,
@@ -295,7 +295,7 @@ class IntelligenceRecord:
             ],
             "created_at": self.created_at,
             "analyzed_at": now,
-            "fingerprint": fingerprint(self.question, [e.claim for e in self.evidence], self.prior_belief),
+            "fingerprint": fingerprint(self.question, self.evidence, self.prior_belief),
             "missing": [],
             "expected_utility": expected_utility,
             "risk_adjusted_confidence": round(risk_adjusted, 6),
@@ -304,8 +304,28 @@ class IntelligenceRecord:
         return report
 
 
-def fingerprint(question: str, claims: List[str], prior: float) -> str:
-    payload = json.dumps({"q": question, "c": sorted(claims), "p": prior, "v": VERSION}, sort_keys=True, separators=(",", ":"))
+def fingerprint(question: str, evidence: List[Evidence], prior: float) -> str:
+    """Deterministic fingerprint of the full decision input for replayable audit trails.
+
+    Includes question, prior, version, and a canonical ordered representation of every
+    evidence item (claim, source, reliability, independent, weight). Different reliability
+    or independence now produce distinct fingerprints, improving trace uniqueness.
+    """
+    evid_payload = [
+        {
+            "claim": e.claim,
+            "source": e.source,
+            "reliability": e.reliability,
+            "independent": e.independent,
+            "weight": e.weight,
+        }
+        for e in sorted(evidence, key=lambda x: (x.claim, x.source, x.reliability, x.independent, x.weight))
+    ]
+    payload = json.dumps(
+        {"q": question, "e": evid_payload, "p": prior, "v": VERSION},
+        sort_keys=True,
+        separators=(",", ":"),
+    )
     return sha256(payload.encode("utf-8")).hexdigest()
 
 
