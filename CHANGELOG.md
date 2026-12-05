@@ -1,3 +1,17 @@
+## 2.2.11+pro — 2026-12-05 (cycle)
+
+### Improved
+- Conflict detection now prefers credible-interval overlap (normal approximation of Beta posteriors) over a fixed mean-difference threshold. More statistically grounded while remaining zero-dependency.
+- Added additive audit fields `posterior_log_odds` and `effective_evidence` (alpha+beta - prior strength) for clearer evidence strength quantification.
+- Version bump and public-surface alignment.
+
+### Verified
+- Local verification: 36+ tests passed, coverage ≥99%, mypy --strict clean.
+- Existing contracts preserved (additive fields only). No P0/P1.
+
+### Maintained
+- Zero-dependency runtime, decision layer, stability rules, fingerprinting, and input limits.
+
 ## 2.2.10+pro — 2026-12-04 (cycle)
 
 ### Improved

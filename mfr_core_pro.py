@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.10+pro
+MFR Adaptive Intelligence Core Pro v2.2.11+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -191,6 +191,8 @@ class IntelligenceRecord:
                 "missing": ["evidence"],
                 "expected_utility": 0.0,
                 "risk_adjusted_confidence": 0.0,
+                "posterior_log_odds": 0.0,
+                "effective_evidence": 0.0,
                 "ranked_actions": [
                     {"priority": 1, "action": "Collect more evidence", "reason": "No evidence provided", "urgency": "high"}
                 ],
@@ -235,8 +237,13 @@ class IntelligenceRecord:
         top = stats[0]
         confidence = float(top["mean"])
         status = "PROVISIONAL_FINDING"
-        if len(stats) > 1 and abs(stats[0]["mean"] - stats[1]["mean"]) < 0.15:
-            status = "CONFLICTING_EVIDENCE"
+        if len(stats) > 1:
+            second = stats[1]
+            mean_diff = abs(top["mean"] - second["mean"])
+            # Prefer CI overlap for more robust conflict detection (normal approx of Beta)
+            overlap = min(top["ci_high"], second["ci_high"]) - max(top["ci_low"], second["ci_low"])
+            if overlap > 0.05 or mean_diff < 0.12:
+                status = "CONFLICTING_EVIDENCE"
         if confidence < 0.55 or top["evidence_count"] < 2:
             if status != "CONFLICTING_EVIDENCE":
                 status = "INSUFFICIENT_EVIDENCE"
@@ -299,6 +306,8 @@ class IntelligenceRecord:
             "missing": [],
             "expected_utility": expected_utility,
             "risk_adjusted_confidence": round(risk_adjusted, 6),
+                "posterior_log_odds": round(math.log(max(top["alpha"], 1e-9) / max(top["beta"], 1e-9)), 6),
+                "effective_evidence": round(top["alpha"] + top["beta"] - PRIOR_STRENGTH, 6),
             "ranked_actions": ranked_actions,
         }
         return report

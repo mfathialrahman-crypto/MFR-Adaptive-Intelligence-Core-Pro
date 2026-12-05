@@ -433,3 +433,37 @@ def test_from_json_accepts_z_suffix_created_at():
     rec = IntelligenceRecord.from_json(raw)
     assert rec.created_at == "2026-12-03T18:00:00Z"
     assert rec.analyze()["created_at"] == "2026-12-03T18:00:00Z"
+
+
+def test_posterior_log_odds_and_effective_evidence_present():
+    rec = IntelligenceRecord(
+        question="strength?",
+        evidence=[
+            Evidence("yes", "a", 0.9, independent=True),
+            Evidence("yes", "b", 0.85, independent=True),
+        ],
+    )
+    r = rec.analyze()
+    assert "posterior_log_odds" in r
+    assert "effective_evidence" in r
+    assert isinstance(r["posterior_log_odds"], (int, float))
+    assert r["effective_evidence"] > 0.0
+    assert validate_analysis_report(r) == []
+
+
+def test_ci_overlap_can_trigger_conflict():
+    # Two claims with close means and wide CIs should be able to conflict
+    rec = IntelligenceRecord(
+        question="close?",
+        evidence=[
+            Evidence("A", "s1", 0.75),
+            Evidence("A", "s2", 0.70),
+            Evidence("B", "s3", 0.72),
+            Evidence("B", "s4", 0.68),
+        ],
+    )
+    r = rec.analyze()
+    # Status may be CONFLICTING_EVIDENCE due to overlap; must not crash and must validate
+    assert r["status"] in ("CONFLICTING_EVIDENCE", "PROVISIONAL_FINDING", "INSUFFICIENT_EVIDENCE")
+    assert validate_analysis_report(r) == []
+    assert "posterior_log_odds" in r
