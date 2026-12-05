@@ -1,3 +1,17 @@
+## 2.2.11+pro — 2026-12-05 (cycle)
+
+### Improved
+- CI version-consistency job now also verifies the version string appears in README.md badge and text, preventing documentation drift.
+- Refreshed AGENTS.md review stamp after local verification.
+- Version bump to 2.2.11+pro.
+
+### Verified
+- Local verification: 36 tests passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1 issues. Constitution stamp refreshed.
+
+### Maintained
+- All prior contracts, zero-dependency runtime, decision layer, and stability rules.
+
 ## 2.2.10+pro — 2026-12-04 (cycle)
 
 ### Improved
