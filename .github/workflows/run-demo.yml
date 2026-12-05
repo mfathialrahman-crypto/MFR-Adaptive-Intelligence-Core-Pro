@@ -88,4 +88,9 @@ jobs:
             echo "ERROR: Version mismatch between version.py and pyproject.toml"
             exit 1
           fi
-          echo "Versions aligned successfully."
+          # Also ensure README references the same version
+          if ! grep -q "$PY_VER" README.md; then
+            echo "ERROR: version $PY_VER not found in README.md"
+            exit 1
+          fi
+          echo "Versions aligned successfully (version.py, pyproject.toml, README.md)."
