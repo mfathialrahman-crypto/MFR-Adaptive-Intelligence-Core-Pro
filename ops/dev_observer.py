@@ -100,12 +100,12 @@ def render_markdown(report: dict[str, Any]) -> str:
                 if isinstance(url, str) and url.startswith("https://github.com/")
                 else f"Run {run_id}"
             )
-            lines.append(f"- **{name}** — {conclusion}; branch `{branch}`; {link}")
+            lines.append(f"- <strong>{name}</strong> — {conclusion}; branch <code>{branch}</code>; {link}")
     if report["failure_streaks"]:
         lines.extend(["", "### Consecutive failure signals", ""])
         for name, count in sorted(report["failure_streaks"].items()):
             if count:
-                lines.append(f"- {html.escape(name)}: {count} consecutive failure(s)")
+                lines.append(f"- <code>{html.escape(name)}</code>: {count} consecutive failure(s)")
     lines.extend(
         [
             "",
