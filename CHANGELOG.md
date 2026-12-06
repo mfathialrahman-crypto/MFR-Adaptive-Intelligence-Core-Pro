@@ -1,3 +1,12 @@
+## [2.2.11+pro] - 2026-12-07
+
+### Added
+- Decision layer now incorporates provided alternatives into ranked_actions and suggestions (additive, non-breaking).
+
+### Changed
+- Version bump to 2.2.11+pro. All prior contracts preserved.
+
+
 ## 2.2.10+pro — 2026-12-04 (cycle)
 
 ### Improved

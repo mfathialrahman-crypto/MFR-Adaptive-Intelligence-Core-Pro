@@ -433,3 +433,21 @@ def test_from_json_accepts_z_suffix_created_at():
     rec = IntelligenceRecord.from_json(raw)
     assert rec.created_at == "2026-12-03T18:00:00Z"
     assert rec.analyze()["created_at"] == "2026-12-03T18:00:00Z"
+
+
+def test_alternatives_appear_in_actions_and_suggestions():
+    """Alternatives must influence decision layer when provided."""
+    rec = IntelligenceRecord(
+        question="Which path?",
+        evidence=[
+            Evidence("A", "src1", 0.96, independent=True),
+            Evidence("A", "src2", 0.95, independent=True),
+            Evidence("A", "src3", 0.94, independent=True),
+        ],
+        alternatives=["B", "wait"],
+    )
+    r = rec.analyze()
+    assert any("Compare alternatives" in a["action"] for a in r["ranked_actions"])
+    assert any("alternatives" in s.lower() for s in r["suggestions"])
+    assert "B" in str(r["ranked_actions"]) or "wait" in str(r["ranked_actions"])
+    assert validate_analysis_report(r) == []

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.10+pro
+MFR Adaptive Intelligence Core Pro v2.2.11+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -262,6 +262,9 @@ class IntelligenceRecord:
             candidates.append({"action": "Resolve conflicting claims", "reason": "Competing evidence", "urgency": "high"})
         if stability != "stable":
             candidates.append({"action": "Increase evidence independence", "reason": "Stability not yet stable", "urgency": "medium"})
+        if self.alternatives:
+            alts = ", ".join(self.alternatives[:5])
+            candidates.append({"action": "Compare alternatives to leading claim", "reason": f"Alternatives provided: {alts}", "urgency": "medium"})
         if not candidates:
             candidates.append({"action": "Proceed with monitoring", "reason": f"Stable utility {expected_utility:.3f}", "urgency": "low"})
         for i, cand in enumerate(candidates, start=1):
@@ -272,6 +275,8 @@ class IntelligenceRecord:
             suggestions.append("Add more independent sources for the leading claim")
         if risk > 0.4:
             suggestions.append("Reduce uncertainty by collecting higher-reliability evidence")
+        if self.alternatives:
+            suggestions.append("Evaluate provided alternatives relative to the leading claim before final decision")
         if not suggestions:
             suggestions.append("Continue monitoring and re-analyze on new evidence")
 
