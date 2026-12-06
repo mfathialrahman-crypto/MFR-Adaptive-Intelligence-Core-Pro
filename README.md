@@ -12,11 +12,23 @@ Zero-dependency public MIT package. Deterministic, auditable, and evidence-first
 
 **Current version:** `2.2.10+pro` (see `version.py`)
 
+## Architecture (public decision layer)
+
+```mermaid
+flowchart LR
+    A[Evidence items<br/>claim + reliability + independence] --> B[Beta posterior<br/>per claim]
+    B --> C[Top claim + CI]
+    C --> D[Stability + status]
+    D --> E[Decision layer<br/>EU · risk-adjusted · ranked actions]
+    E --> F[Audit trail + fingerprint]
+```
+
+Layers stay separate: this core measures and verifies evidence; it does not invent facts.
+
 ## Doctrine
 
 - No strong recommendation at low confidence.
 - Every decision is a replayable trace (fingerprint + full audit trail).
-- Layers stay separate: this core measures and verifies evidence; it does not invent facts.
 - Public surface is accurate, tested, and competitive. No performance or security claims beyond what the tests demonstrate.
 
 ## Install
