@@ -1,3 +1,15 @@
+## 2.2.11+pro — 2026-12-06 (cycle)
+
+### Improved
+- Fingerprint now incorporates the full evidence set (claim, source, reliability, independence, weight) for stronger audit uniqueness and replayability. Different evidence details with the same claims now produce distinct fingerprints.
+- Version bump to 2.2.11+pro. Aligned version.py, pyproject.toml, README, and module docstring.
+
+### Verified
+- Local verification: tests pass, mypy --strict clean. Coverage remains high.
+
+### Maintained
+- All prior contracts, zero-dependency runtime, decision layer, and stability rules.
+
 ## 2.2.10+pro — 2026-12-04 (cycle)
 
 ### Improved

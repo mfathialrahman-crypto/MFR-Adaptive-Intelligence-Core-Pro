@@ -82,10 +82,16 @@ def test_cli_demo_runs():
 
 
 def test_fingerprint_deterministic():
-    a = fingerprint("q", ["c1", "c2"], 0.5)
-    b = fingerprint("q", ["c2", "c1"], 0.5)
+    e1 = Evidence("c1", "s1", 0.8)
+    e2 = Evidence("c2", "s2", 0.7)
+    a = fingerprint("q", [e1, e2], 0.5)
+    b = fingerprint("q", [e2, e1], 0.5)
     assert a == b
     assert len(a) == 64
+    # Different reliability must change fingerprint
+    e1b = Evidence("c1", "s1", 0.3)
+    c = fingerprint("q", [e1b, e2], 0.5)
+    assert a != c
 
 
 def test_clamp_and_bad_reliability():
