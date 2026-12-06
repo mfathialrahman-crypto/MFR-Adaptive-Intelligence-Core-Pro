@@ -35,6 +35,16 @@ class DevelopmentObserverTests(unittest.TestCase):
         self.assertEqual(report["recent_failure_count"], 1)
         self.assertEqual(report["recent_failures"][0]["id"], 1)
 
+    def test_untrusted_branch_metadata_is_html_escaped(self):
+        report = build_report([{
+            "id": 7, "name": "CI", "head_branch": "<script>alert(1)</script>",
+            "html_url": "https://github.com/example/repo/actions/runs/7",
+            "created_at": "2026-12-07T01:00:00Z", "status": "completed", "conclusion": "failure",
+        }], dt.datetime(2026, 12, 7, 2, 0, tzinfo=dt.timezone.utc))
+        rendered = render_markdown(report)
+        self.assertNotIn("<script>", rendered)
+        self.assertIn("&lt;script&gt;", rendered)
+
     def test_report_explicitly_states_it_never_blocks_development(self):
         report = build_report([], dt.datetime(2026, 12, 7, tzinfo=dt.timezone.utc))
         rendered = render_markdown(report)
