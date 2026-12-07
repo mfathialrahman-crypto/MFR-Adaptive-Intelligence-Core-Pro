@@ -1,3 +1,14 @@
+## 2.2.12+pro — 2026-12-07 (cycle)
+
+### Fixed
+- Analysis report for zero-evidence records now includes `recommended_action` (matches ranked_actions[0]). Ensures the report contract is complete for all paths; previously missing, causing validation failure on INSUFFICIENT_EVIDENCE.
+- Added regression assertion in test_insufficient_evidence.
+- Version aligned across version.py, pyproject.toml, README, and AGENTS.md.
+
+### Verified
+- Local verification: 36 tests passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1 issues. Stability preserved. Backward-compatible additive field (now consistently present).
+
 ## 2.2.11+pro — 2026-12-07 (cycle)
 
 ### Improved
