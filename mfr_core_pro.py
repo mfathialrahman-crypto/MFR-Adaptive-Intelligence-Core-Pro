@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.11+pro
+MFR Adaptive Intelligence Core Pro v2.2.12+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -194,6 +194,7 @@ class IntelligenceRecord:
                 "ranked_actions": [
                     {"priority": 1, "action": "Collect more evidence", "reason": "No evidence provided", "urgency": "high"}
                 ],
+                "recommended_action": "Collect more evidence",
             }
             return report
 
