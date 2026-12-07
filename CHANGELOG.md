@@ -1,3 +1,8 @@
+## 2.2.15+pro — 2026-12-08 (cycle continued)
+
+- test: added regression test covering invalid recommended_action type in validate_analysis_report (was uncovered branch).
+- Local verification after change: pytest 39/39 passed, 99% coverage, mypy --strict clean. No regressions.
+
 ## 2.2.15+pro — 2026-12-08
 
 - Additive transparency: analysis reports now include `evidence_summary` (total/independent/dependent counts) for better auditability of the independence penalty.
