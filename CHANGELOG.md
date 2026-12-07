@@ -1,3 +1,13 @@
+## 2.2.13+pro — 2026-12-07 (cycle)
+
+### Improved
+- Analysis schema (`schemas/analysis.schema.json`) now requires `recommended_action` (string or null) to match the always-present field in the report contract. Strengthens the public decision-layer contract without breaking existing consumers.
+- Version aligned across version.py, pyproject.toml, README, AGENTS.md, and module docstring.
+
+### Verified
+- Local verification: 36 tests passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- Schema update is additive and consistent with runtime output. No P0/P1. Stability preserved.
+
 ## 2.2.12+pro — 2026-12-07 (cycle)
 
 ### Fixed
