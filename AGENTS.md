@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed in repository: 2026-12-07 19:32 +04 (cycle: full inspection + version badge alignment to 2.2.14+pro. Core Pro at 2.2.14+pro. Local pytest 37/37 passed, 99% coverage, mypy --strict clean. README badge corrected. Public signals aligned. No P0/P1. Stability preserved.)*
+*Last reviewed and confirmed in repository: 2026-12-07 20:25 +04 (cycle: full ecosystem inspection + HQ README version alignment to 2.2.14+pro. Core Pro local pytest 37/37 passed, 99% coverage, mypy --strict clean. Public signals already aligned. No P0/P1. Stability preserved.)*
