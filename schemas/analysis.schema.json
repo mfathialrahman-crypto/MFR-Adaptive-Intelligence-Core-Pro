@@ -158,6 +158,30 @@
         "null"
       ],
       "description": "Highest-priority ranked action, or null if none. Additive convenience field; always present."
+    },
+    "evidence_summary": {
+      "type": "object",
+      "description": "Counts of evidence items by independence for audit transparency.",
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "independent": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "dependent": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "total",
+        "independent",
+        "dependent"
+      ],
+      "additionalProperties": false
     }
   },
   "additionalProperties": true
