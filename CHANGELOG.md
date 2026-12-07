@@ -1,3 +1,8 @@
+## 2.2.15+pro — 2026-12-08
+
+- Additive transparency: analysis reports now include `evidence_summary` (total/independent/dependent counts) for better auditability of the independence penalty.
+- Full verification: pytest 38/38 passed, 99% coverage, mypy --strict clean. No regressions.
+
 ## 2.2.14+pro — 2026-12-07 (cycle)
 
 ### Improved
