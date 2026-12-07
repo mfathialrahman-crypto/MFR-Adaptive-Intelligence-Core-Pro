@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed in repository: 2026-12-07 10:20 +04 (cycle: verified Core Pro: 36 tests passed, 99% cov. Added recommended_action field. AGENTS.md constitution confirmed. No P0/P1. Stability preserved. Changes pushed to GitHub.)*
+*Last reviewed and confirmed in repository: 2026-12-07 11:25 +04 (cycle: verified Core Pro: 36 tests passed, 99% cov. Fixed recommended_action on zero-evidence path. Version 2.2.12+pro. No P0/P1. Stability preserved. Changes pushed to GitHub.)*
