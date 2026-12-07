@@ -1,3 +1,14 @@
+## 2.2.13+pro — 2026-12-07 (cycle)
+
+### Improved
+- Fingerprint is now a true content-addressable hash of the full input record (question, prior, version, and canonical sorted evidence with claim/source/reliability/independent/weight). Previously only claims were hashed; different evidence details with identical claim lists produced the same fingerprint, weakening replayable audit trails. Deterministic under evidence reordering. Backward-compatible for consumers that only check presence and length.
+- JSON schema (`schemas/analysis.schema.json`) now requires `recommended_action` and documents the property, aligning the published contract with the runtime report (always present since 2.2.11).
+- Version aligned across version.py, pyproject.toml, README, and AGENTS.md.
+
+### Verified
+- Local verification: 36 tests passed (including strengthened fingerprint regression), 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1 issues. Stability preserved. Additive and backward-compatible.
+
 ## 2.2.12+pro — 2026-12-07 (cycle)
 
 ### Fixed
