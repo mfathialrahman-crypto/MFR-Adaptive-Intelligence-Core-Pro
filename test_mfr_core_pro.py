@@ -473,3 +473,17 @@ def test_evidence_summary_present():
     # zero evidence path
     r0 = IntelligenceRecord(question="none").analyze()
     assert r0["evidence_summary"] == {"total": 0, "independent": 0, "dependent": 0}
+
+
+def test_validate_recommended_action_type():
+    """Regression: recommended_action must be str or None."""
+    base = {
+        "status": "PROVISIONAL_FINDING",
+        "stability": "provisional",
+        "decision_confidence": 0.5,
+        "expected_utility": 0.5,
+        "ranked_actions": [],
+        "recommended_action": 123,  # invalid type
+    }
+    violations = validate_analysis_report(base)
+    assert any("recommended_action must be a string or null" in v for v in violations)
