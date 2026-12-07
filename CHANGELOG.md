@@ -1,3 +1,14 @@
+## 2.2.11+pro — 2026-12-07 (cycle)
+
+### Improved
+- Added top-level `recommended_action` field to analysis report (string or null). Mirrors the highest-priority ranked action for simpler consumer access. Existing fields unchanged.
+- Contract validation now requires and type-checks `recommended_action`.
+- Version aligned across version.py, pyproject.toml, README, and AGENTS.md.
+
+### Verified
+- Local verification: 36 tests passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1 issues. Stability preserved. Backward-compatible additive field.
+
 ## 2.2.10+pro — 2026-12-04 (cycle)
 
 ### Improved

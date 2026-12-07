@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.10+pro
+MFR Adaptive Intelligence Core Pro v2.2.11+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -275,8 +275,10 @@ class IntelligenceRecord:
         if not suggestions:
             suggestions.append("Continue monitoring and re-analyze on new evidence")
 
+        recommended = ranked_actions[0]["action"] if ranked_actions else None
         report = {
             "version": VERSION,
+            "recommended_action": recommended,
             "record_id": self.record_id,
             "status": status,
             "question": self.question,
@@ -311,7 +313,7 @@ def fingerprint(question: str, claims: List[str], prior: float) -> str:
 
 def validate_analysis_report(report: Dict[str, Any]) -> List[str]:
     violations: List[str] = []
-    for key in ("version", "record_id", "status", "question", "confidence", "decision_confidence", "stability", "suggestions", "audit_trail", "created_at", "analyzed_at", "fingerprint", "expected_utility", "risk_adjusted_confidence", "ranked_actions"):
+    for key in ("version", "record_id", "status", "question", "confidence", "decision_confidence", "stability", "suggestions", "audit_trail", "created_at", "analyzed_at", "fingerprint", "expected_utility", "risk_adjusted_confidence", "ranked_actions", "recommended_action"):
         if key not in report:
             violations.append(f"missing {key}")
     if report.get("status") not in ("PROVISIONAL_FINDING", "CONFLICTING_EVIDENCE", "INSUFFICIENT_EVIDENCE"):
@@ -329,6 +331,9 @@ def validate_analysis_report(report: Dict[str, Any]) -> List[str]:
         violations.append("expected_utility must be finite in [0,1]")
     if not isinstance(report.get("ranked_actions"), list):
         violations.append("ranked_actions must be a list")
+    ra = report.get("recommended_action")
+    if ra is not None and not isinstance(ra, str):
+        violations.append("recommended_action must be a string or null")
     return violations
 
 

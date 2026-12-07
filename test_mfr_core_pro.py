@@ -64,6 +64,7 @@ def test_sample_record_loads_and_analyzes():
     assert "status" in r
     assert "fingerprint" in r
     assert validate_analysis_report(r) == []
+    assert isinstance(r["recommended_action"], str) or r["recommended_action"] is None
 
 
 def test_cli_version():
@@ -103,9 +104,10 @@ def test_decision_layer_fields():
         evidence=[Evidence("yes", "a", 0.9), Evidence("yes", "b", 0.88)],
     )
     r = rec.analyze()
-    for k in ("expected_utility", "risk_adjusted_confidence", "ranked_actions", "decision_confidence", "stability"):
+    for k in ("expected_utility", "risk_adjusted_confidence", "ranked_actions", "decision_confidence", "stability", "recommended_action"):
         assert k in r
     assert validate_analysis_report(r) == []
+    assert isinstance(r["recommended_action"], str) or r["recommended_action"] is None
 
 
 def test_validate_report_missing_keys():
@@ -157,6 +159,7 @@ def test_conflicting_status_triggered():
     # Means should be close enough to possibly conflict or at least not crash
     assert r["status"] in ("CONFLICTING_EVIDENCE", "PROVISIONAL_FINDING", "INSUFFICIENT_EVIDENCE")
     assert validate_analysis_report(r) == []
+    assert isinstance(r["recommended_action"], str) or r["recommended_action"] is None
 
 
 def test_length_limits():
@@ -240,6 +243,7 @@ def test_stable_high_confidence_ranked_actions():
     assert r["stability"] == "stable"
     assert any(a["action"] == "Proceed with monitoring" for a in r["ranked_actions"])
     assert validate_analysis_report(r) == []
+    assert isinstance(r["recommended_action"], str) or r["recommended_action"] is None
 
 
 def test_cli_demo_validate_success():
@@ -264,6 +268,7 @@ def test_continue_monitoring_suggestion_path():
     r = rec.analyze()
     assert any("Continue monitoring" in s for s in r["suggestions"])
     assert validate_analysis_report(r) == []
+    assert isinstance(r["recommended_action"], str) or r["recommended_action"] is None
 
 
 def test_validate_invalid_status():
