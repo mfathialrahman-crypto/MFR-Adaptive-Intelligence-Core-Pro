@@ -26,6 +26,8 @@ def test_insufficient_evidence():
     assert r["stability"] == "unstable"
     assert r["expected_utility"] == 0.0
     assert isinstance(r["ranked_actions"], list) and len(r["ranked_actions"]) >= 1
+    assert r["recommended_action"] == "Collect more evidence"
+    assert validate_analysis_report(r) == []
 
 
 def test_provisional_finding_high_support():
