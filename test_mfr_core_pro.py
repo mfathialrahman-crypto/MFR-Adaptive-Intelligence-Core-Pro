@@ -454,3 +454,22 @@ def test_report_satisfies_schema_required_fields():
         missing = required - set(r.keys())
         assert not missing, f"missing required fields: {missing}"
         assert validate_analysis_report(r) == []
+
+
+def test_evidence_summary_present():
+    rec = IntelligenceRecord(
+        question="summary?",
+        evidence=[
+            Evidence("yes", "a", 0.9, independent=True),
+            Evidence("no", "b", 0.7, independent=False),
+        ],
+    )
+    r = rec.analyze()
+    assert "evidence_summary" in r
+    s = r["evidence_summary"]
+    assert s["total"] == 2
+    assert s["independent"] == 1
+    assert s["dependent"] == 1
+    # zero evidence path
+    r0 = IntelligenceRecord(question="none").analyze()
+    assert r0["evidence_summary"] == {"total": 0, "independent": 0, "dependent": 0}
