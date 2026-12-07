@@ -1,3 +1,13 @@
+## 2.2.14+pro — 2026-12-07 (cycle)
+
+### Improved
+- Added regression test `test_report_satisfies_schema_required_fields` that asserts every field listed as required in `schemas/analysis.schema.json` is present in both zero-evidence and multi-evidence analysis reports. Prevents future contract drift.
+- Version aligned.
+
+### Verified
+- Local verification: 37 tests passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1. Stability preserved.
+
 ## 2.2.13+pro — 2026-12-07 (cycle)
 
 ### Improved

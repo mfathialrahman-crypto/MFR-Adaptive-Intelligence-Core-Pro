@@ -440,3 +440,17 @@ def test_from_json_accepts_z_suffix_created_at():
     rec = IntelligenceRecord.from_json(raw)
     assert rec.created_at == "2026-12-03T18:00:00Z"
     assert rec.analyze()["created_at"] == "2026-12-03T18:00:00Z"
+
+
+def test_report_satisfies_schema_required_fields():
+    """Regression: runtime report must contain every field required by the public schema."""
+    import json
+    from pathlib import Path
+    schema = json.loads(Path("schemas/analysis.schema.json").read_text(encoding="utf-8"))
+    required = set(schema.get("required", []))
+    # Zero-evidence and high-evidence paths
+    for evid in ([], [Evidence("yes", "s", 0.95), Evidence("yes", "t", 0.94)]):
+        r = IntelligenceRecord(question="schema check", evidence=evid).analyze()
+        missing = required - set(r.keys())
+        assert not missing, f"missing required fields: {missing}"
+        assert validate_analysis_report(r) == []

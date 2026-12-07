@@ -10,7 +10,7 @@
 Transparent adaptive intelligence core of the FathiMind ecosystem.  
 Zero-dependency public MIT package. Deterministic, auditable, and evidence-first.
 
-**Current version:** `2.2.13+pro` (see `version.py`)
+**Current version:** `2.2.14+pro` (see `version.py`)
 
 ## Architecture (public decision layer)
 
