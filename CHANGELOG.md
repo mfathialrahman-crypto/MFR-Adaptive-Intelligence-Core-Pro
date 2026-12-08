@@ -1,3 +1,9 @@
+## 2.2.16+pro — 2026-12-08 (cycle)
+
+- Contract: added `evidence_summary` to required fields in analysis.schema.json and validation. Strengthens public decision-layer contract (field was already always present).
+- Version aligned across version.py, pyproject.toml, README, and module docstring.
+- Local verification: pytest 39/39 passed, 99% coverage, mypy --strict clean. No regressions.
+
 ## 2.2.15+pro — 2026-12-08 (cycle continued)
 
 - test: added regression test covering invalid recommended_action type in validate_analysis_report (was uncovered branch).
