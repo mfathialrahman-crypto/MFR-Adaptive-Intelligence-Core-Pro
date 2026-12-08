@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.15+pro
+MFR Adaptive Intelligence Core Pro v2.2.16+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -42,6 +42,7 @@ MIN_DECISION_CONFIDENCE = 0.3
 MAX_DECISION_CONFIDENCE = 0.98
 
 VALID_STABILITY = frozenset({"stable", "provisional", "unstable"})
+
 
 def _validate_iso_datetime(s: str) -> str:
     """Validate and normalize an ISO 8601 datetime string for audit trails.
@@ -318,7 +319,7 @@ def fingerprint(question: str, claims: List[str], prior: float) -> str:
 
 def validate_analysis_report(report: Dict[str, Any]) -> List[str]:
     violations: List[str] = []
-    for key in ("version", "record_id", "status", "question", "confidence", "decision_confidence", "stability", "suggestions", "audit_trail", "created_at", "analyzed_at", "fingerprint", "expected_utility", "risk_adjusted_confidence", "ranked_actions", "recommended_action"):
+    for key in ("version", "record_id", "status", "question", "confidence", "decision_confidence", "stability", "suggestions", "audit_trail", "created_at", "analyzed_at", "fingerprint", "expected_utility", "risk_adjusted_confidence", "ranked_actions", "recommended_action", "evidence_summary"):
         if key not in report:
             violations.append(f"missing {key}")
     if report.get("status") not in ("PROVISIONAL_FINDING", "CONFLICTING_EVIDENCE", "INSUFFICIENT_EVIDENCE"):
