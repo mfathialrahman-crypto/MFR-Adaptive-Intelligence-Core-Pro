@@ -487,3 +487,32 @@ def test_validate_recommended_action_type():
     }
     violations = validate_analysis_report(base)
     assert any("recommended_action must be a string or null" in v for v in violations)
+
+
+def test_validate_evidence_summary_structure():
+    """Regression: evidence_summary must be object with non-negative integer counts."""
+    base = {
+        "version": "x",
+        "record_id": "1",
+        "status": "PROVISIONAL_FINDING",
+        "question": "q",
+        "confidence": 0.5,
+        "decision_confidence": 0.5,
+        "stability": "provisional",
+        "suggestions": [],
+        "audit_trail": [],
+        "created_at": "t",
+        "analyzed_at": "t",
+        "fingerprint": "f",
+        "expected_utility": 0.5,
+        "risk_adjusted_confidence": 0.5,
+        "ranked_actions": [],
+        "recommended_action": "ok",
+        "evidence_summary": "not-a-dict",
+    }
+    violations = validate_analysis_report(base)
+    assert any("evidence_summary must be an object" in v for v in violations)
+
+    base["evidence_summary"] = {"total": 1, "independent": -1, "dependent": 0}
+    violations = validate_analysis_report(base)
+    assert any("evidence_summary.independent" in v for v in violations)
