@@ -1,3 +1,10 @@
+## 2.2.15+pro — 2026-12-08 (security baseline)
+
+- security: added `.github/CODEOWNERS` requesting owner review on repository-wide and security-sensitive paths.
+- security: extended `SECURITY.md` with AI-agent trust boundaries, human-approval gates for high-risk operations, least-privilege guidance, and a concise public-surface threat model.
+- docs: refreshed AGENTS.md review stamp after full local verification.
+- No runtime behavior change. Local verification: pytest 39/39 passed, 99% coverage, mypy --strict clean.
+
 ## 2.2.15+pro — 2026-12-08 (cycle continued)
 
 - test: added regression test covering invalid recommended_action type in validate_analysis_report (was uncovered branch).

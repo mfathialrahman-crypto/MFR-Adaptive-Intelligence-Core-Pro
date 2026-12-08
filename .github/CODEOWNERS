@@ -1,0 +1,12 @@
+# CODEOWNERS for MFR Adaptive Intelligence Core Pro
+# Requests review from the repository owner on sensitive paths.
+# Enforcement requires a ruleset; this file is the declaration.
+
+* @mfathialrahman-crypto
+
+# Security and agent policy surfaces
+SECURITY.md @mfathialrahman-crypto
+AGENTS.md @mfathialrahman-crypto
+.github/ @mfathialrahman-crypto
+.github/workflows/ @mfathialrahman-crypto
+.github/CODEOWNERS @mfathialrahman-crypto
