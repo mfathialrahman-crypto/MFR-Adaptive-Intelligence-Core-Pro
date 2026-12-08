@@ -1,3 +1,8 @@
+## 2.2.17+pro — 2026-12-09 (cycle)
+
+- Docs: aligned module docstring version string to match version.py (was 2.2.16+pro).
+- Local verification: pytest 39/39 passed, 99% coverage, mypy --strict clean. No regressions.
+
 ## 2.2.16+pro — 2026-12-08 (cycle)
 
 - Contract: added `evidence_summary` to required fields in analysis.schema.json and validation. Strengthens public decision-layer contract (field was already always present).
