@@ -1,3 +1,13 @@
+## 2.2.16+pro — 2026-12-08 (cycle)
+
+### Improved
+- Strengthened public analysis schema: `evidence_summary` is now required (was optional). Runtime has always emitted it; schema now matches for stronger contract and prevents future omission.
+- Version aligned across version.py, pyproject.toml, README, and module docstring.
+
+### Verified
+- Local verification after change: pytest 39/39 passed, 99% coverage, mypy --strict clean. No regressions. Stability preserved.
+
+
 ## 2.2.15+pro — 2026-12-08 (cycle continued)
 
 - test: added regression test covering invalid recommended_action type in validate_analysis_report (was uncovered branch).
