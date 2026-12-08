@@ -20,7 +20,8 @@
     "expected_utility",
     "risk_adjusted_confidence",
     "ranked_actions",
-    "recommended_action"
+    "recommended_action",
+    "evidence_summary"
   ],
   "properties": {
     "version": {
