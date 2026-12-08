@@ -1,7 +1,8 @@
 ## 2.2.15+pro — 2026-12-08 (cycle continued)
 
-- test: added regression test covering invalid recommended_action type in validate_analysis_report (was uncovered branch).
-- Local verification after change: pytest 39/39 passed, 99% coverage, mypy --strict clean. No regressions.
+- schema + validate: `evidence_summary` is now required in the public analysis contract and enforced by `validate_analysis_report` (object with non-negative integer counts).
+- test: added regression covering invalid evidence_summary type and negative counts.
+- Strengthens audit transparency of the independence penalty without behavior change.
 
 ## 2.2.15+pro — 2026-12-08
 
