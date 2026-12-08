@@ -1,3 +1,9 @@
+## 2.2.17+pro — 2026-12-08 (cycle)
+
+- docs: aligned module docstring version to 2.2.17+pro (was 2.2.16+pro) to match version.py single source of truth.
+- CHANGELOG and AGENTS.md verification stamp refreshed after local re-verification.
+- Local verification: pytest 39/39 passed, 99% coverage on mfr_core_pro.py. No regressions. Docs-only alignment.
+
 ## 2.2.16+pro — 2026-12-08 (cycle)
 
 - Contract: added `evidence_summary` to required fields in analysis.schema.json and validation. Strengthens public decision-layer contract (field was already always present).
