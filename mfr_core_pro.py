@@ -318,7 +318,7 @@ def fingerprint(question: str, claims: List[str], prior: float) -> str:
 
 def validate_analysis_report(report: Dict[str, Any]) -> List[str]:
     violations: List[str] = []
-    for key in ("version", "record_id", "status", "question", "confidence", "decision_confidence", "stability", "suggestions", "audit_trail", "created_at", "analyzed_at", "fingerprint", "expected_utility", "risk_adjusted_confidence", "ranked_actions", "recommended_action"):
+    for key in ("version", "record_id", "status", "question", "confidence", "decision_confidence", "stability", "suggestions", "audit_trail", "created_at", "analyzed_at", "fingerprint", "expected_utility", "risk_adjusted_confidence", "ranked_actions", "recommended_action", "evidence_summary"):
         if key not in report:
             violations.append(f"missing {key}")
     if report.get("status") not in ("PROVISIONAL_FINDING", "CONFLICTING_EVIDENCE", "INSUFFICIENT_EVIDENCE"):
@@ -339,6 +339,13 @@ def validate_analysis_report(report: Dict[str, Any]) -> List[str]:
     ra = report.get("recommended_action")
     if ra is not None and not isinstance(ra, str):
         violations.append("recommended_action must be a string or null")
+    es = report.get("evidence_summary")
+    if not isinstance(es, dict):
+        violations.append("evidence_summary must be an object")
+    else:
+        for ek in ("total", "independent", "dependent"):
+            if ek not in es or not isinstance(es[ek], int) or es[ek] < 0:
+                violations.append(f"evidence_summary.{ek} must be non-negative integer")
     return violations
 
 
