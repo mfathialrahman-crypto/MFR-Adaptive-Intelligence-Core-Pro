@@ -128,7 +128,8 @@
           "priority",
           "action",
           "reason",
-          "urgency"
+          "urgency",
+          "score"
         ],
         "properties": {
           "priority": {
@@ -148,6 +149,12 @@
               "medium",
               "low"
             ]
+          },
+          "score": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0,
+            "description": "Transparent priority score (0-1) derived from urgency, risk-adjusted confidence, and rank position."
           }
         }
       },

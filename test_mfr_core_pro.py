@@ -487,3 +487,32 @@ def test_validate_recommended_action_type():
     }
     violations = validate_analysis_report(base)
     assert any("recommended_action must be a string or null" in v for v in violations)
+
+
+def test_ranked_actions_include_transparent_score():
+    """Regression: ranked_actions must include a finite score in [0,1] on every path."""
+    # Zero-evidence path
+    r0 = IntelligenceRecord(question="none").analyze()
+    assert r0["ranked_actions"]
+    for a in r0["ranked_actions"]:
+        assert "score" in a
+        assert isinstance(a["score"], (int, float))
+        assert 0.0 <= a["score"] <= 1.0
+        assert a["score"] > 0.0
+
+    # Multi-evidence path
+    rec = IntelligenceRecord(
+        question="scored?",
+        evidence=[
+            Evidence("yes", "a", 0.92, independent=True),
+            Evidence("yes", "b", 0.88, independent=True),
+        ],
+    )
+    r = rec.analyze()
+    assert r["ranked_actions"]
+    for a in r["ranked_actions"]:
+        assert "score" in a
+        assert isinstance(a["score"], (int, float))
+        assert 0.0 <= a["score"] <= 1.0
+    assert validate_analysis_report(r) == []
+    assert validate_analysis_report(r0) == []

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.17+pro
+MFR Adaptive Intelligence Core Pro v2.2.18+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -193,7 +193,7 @@ class IntelligenceRecord:
                 "expected_utility": 0.0,
                 "risk_adjusted_confidence": 0.0,
                 "ranked_actions": [
-                    {"priority": 1, "action": "Collect more evidence", "reason": "No evidence provided", "urgency": "high"}
+                    {"priority": 1, "score": 0.90, "action": "Collect more evidence", "reason": "No evidence provided", "urgency": "high"}
                 ],
                 "recommended_action": "Collect more evidence",
                 "evidence_summary": {"total": 0, "independent": 0, "dependent": 0},
@@ -269,8 +269,12 @@ class IntelligenceRecord:
             candidates.append({"action": "Increase evidence independence", "reason": "Stability not yet stable", "urgency": "medium"})
         if not candidates:
             candidates.append({"action": "Proceed with monitoring", "reason": f"Stable utility {expected_utility:.3f}", "urgency": "low"})
+        urgency_score = {"high": 0.90, "medium": 0.60, "low": 0.30}
         for i, cand in enumerate(candidates, start=1):
-            ranked_actions.append({"priority": i, **cand})
+            base = urgency_score.get(cand.get("urgency", "medium"), 0.50)
+            # Transparent score: urgency base scaled by risk-adjusted confidence and priority decay
+            score = round(max(0.05, min(0.98, base * risk_adjusted * (1.05 - 0.05 * (i - 1)))), 4)
+            ranked_actions.append({"priority": i, "score": score, **cand})
 
         suggestions = []
         if top["evidence_count"] < 3:

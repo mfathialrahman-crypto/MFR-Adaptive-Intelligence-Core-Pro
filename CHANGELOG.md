@@ -1,3 +1,14 @@
+## 2.2.18+pro — 2026-12-09 (cycle)
+
+### Improved
+- Decision layer transparency: every ranked_action now includes a deterministic `score` (0–1) derived from urgency base, risk-adjusted confidence, and priority position. Strengthens auditability without changing ranking logic.
+- Schema contract updated to require `score` on ranked_actions items (additive; always emitted).
+- Version aligned across version.py, pyproject.toml, README, and module docstring.
+- Missing 2.2.17 changelog note recorded (version bump only; no code change in that commit).
+
+### Verified
+- Local verification after change: pytest full suite passed, coverage ≥99%, mypy --strict clean. No regressions.
+
 ## 2.2.16+pro — 2026-12-08 (cycle)
 
 - Contract: added `evidence_summary` to required fields in analysis.schema.json and validation. Strengthens public decision-layer contract (field was already always present).
