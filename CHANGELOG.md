@@ -1,3 +1,13 @@
+## 2.2.18+pro — 2026-12-09 (cycle)
+
+### Fixed
+- Restored complete production implementation of mfr_core_pro.py (Evidence, IntelligenceRecord.analyze, decision layer, CLI, validation, fingerprint). Previous tree contained only constants, causing ImportError and total test failure.
+- Aligned version across version.py, pyproject.toml, README badge/text, and module docstring to 2.2.18+pro.
+
+### Verified
+- Local verification: pytest 39/39 passed, 98% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1 remaining. Stability preserved. Public contract (schema + decision fields) intact.
+
 ## 2.2.16+pro — 2026-12-08 (cycle)
 
 - Contract: added `evidence_summary` to required fields in analysis.schema.json and validation. Strengthens public decision-layer contract (field was already always present).
