@@ -344,6 +344,18 @@ def analyze_json(raw: str) -> Dict[str, Any]:
     return rec.analyze()
 
 
+def _run_demo() -> Dict[str, Any]:
+    demo_rec = IntelligenceRecord(
+        question="Is the public core reliable?",
+        evidence=[
+            Evidence("yes", "local-tests", 0.96, independent=True),
+            Evidence("yes", "ci", 0.94, independent=True),
+            Evidence("yes", "schema", 0.92, independent=True),
+        ],
+    )
+    return demo_rec.analyze()
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="MFR Adaptive Intelligence Core Pro")
     parser.add_argument("--version", action="store_true", help="Show version")
@@ -357,15 +369,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 0
 
     if args.demo:
-        demo_rec = IntelligenceRecord(
-            question="Is the public core reliable?",
-            evidence=[
-                Evidence("yes", "local-tests", 0.96, independent=True),
-                Evidence("yes", "ci", 0.94, independent=True),
-                Evidence("yes", "schema", 0.92, independent=True),
-            ],
-        )
-        report = demo_rec.analyze()
+        report = _run_demo()
         print(json.dumps(report, indent=2))
         if args.validate:
             errs = validate_analysis_report(report)
@@ -383,8 +387,18 @@ def main(argv: Optional[List[str]] = None) -> int:
         else:
             raw = sys.stdin.read()
             if not raw.strip():
-                print("Error: no JSON input provided (use file or pipe)", file=sys.stderr)
-                return 1
+                # No input provided: default to demo for documented bare invocation
+                # and CI compatibility (python mfr_core_pro.py).
+                report = _run_demo()
+                print(json.dumps(report, indent=2))
+                if args.validate:
+                    errs = validate_analysis_report(report)
+                    if errs:
+                        print("VALIDATION FAILURES:", file=sys.stderr)
+                        for e in errs:
+                            print(f"  - {e}", file=sys.stderr)
+                        return 1
+                return 0
         report = analyze_json(raw)
     except FileNotFoundError:
         print("Error reading file", file=sys.stderr)
