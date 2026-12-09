@@ -1,3 +1,9 @@
+## 2.2.17+pro — 2026-12-09 (cycle)
+
+- Documentation: refreshed AGENTS.md verification stamp after local confirmation of 39/39 tests passed and 99% coverage on mfr_core_pro.py.
+- CHANGELOG aligned with current version.py (2.2.17+pro). No functional changes.
+- Local verification: pytest 39/39 passed, 99% coverage, no regressions. Stability preserved.
+
 ## 2.2.16+pro — 2026-12-08 (cycle)
 
 - Contract: added `evidence_summary` to required fields in analysis.schema.json and validation. Strengthens public decision-layer contract (field was already always present).
