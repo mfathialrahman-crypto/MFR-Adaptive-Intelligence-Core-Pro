@@ -47,7 +47,9 @@ jobs:
           echo "============================================================"
           echo "MFR Adaptive Intelligence Core Pro - GitHub Actions Execution"
           echo "============================================================"
-          python mfr_core_pro.py
+          python mfr_core_pro.py --demo
+          echo "--- Sample record path ---"
+          python mfr_core_pro.py sample_record.json
 
   type-check:
     runs-on: ubuntu-latest
