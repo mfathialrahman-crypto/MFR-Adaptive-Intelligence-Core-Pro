@@ -363,7 +363,6 @@ def test_cli_json_validate_failure(tmp_path, monkeypatch, capsys):
     assert rc == 1
     captured = capsys.readouterr()
     assert "VALIDATION FAILURES" in captured.err
-
 def test_cli_stdin_when_tty(capsys, monkeypatch):
     """Cover pure stdin path when not demo and isatty=True (no json_file)."""
     import io
@@ -487,3 +486,52 @@ def test_validate_recommended_action_type():
     }
     violations = validate_analysis_report(base)
     assert any("recommended_action must be a string or null" in v for v in violations)
+
+
+def test_cli_empty_stdin_error(capsys, monkeypatch):
+    """Cover empty stdin path that returns error without crashing."""
+    import io
+    import sys
+    monkeypatch.setattr(sys, "stdin", io.StringIO("   \n"))
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
+    rc = main([])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "no JSON input provided" in captured.err
+
+
+def test_validate_iso8601_non_string_and_empty():
+    """Directly cover the early validation guard in _validate_iso8601."""
+    from mfr_core_pro import _validate_iso8601
+    with pytest.raises(ValueError, match="created_at must be a non-empty string"):
+        _validate_iso8601("")
+    with pytest.raises(ValueError, match="created_at must be a non-empty string"):
+        _validate_iso8601("   ")
+    # Non-string is rejected by from_json before, but guard exists
+    with pytest.raises(ValueError, match="created_at must be a non-empty string"):
+        _validate_iso8601(None)  # type: ignore
+
+
+def test_validate_invalid_stability():
+    """Cover invalid stability branch in validate_analysis_report."""
+    report = {
+        "version": "x",
+        "record_id": "1",
+        "status": "PROVISIONAL_FINDING",
+        "question": "q",
+        "confidence": 0.5,
+        "decision_confidence": 0.5,
+        "stability": "UNKNOWN",
+        "suggestions": [],
+        "audit_trail": [],
+        "created_at": "t",
+        "analyzed_at": "t",
+        "fingerprint": "f",
+        "expected_utility": 0.5,
+        "risk_adjusted_confidence": 0.5,
+        "ranked_actions": [],
+        "recommended_action": "ok",
+        "evidence_summary": {"total": 0, "independent": 0, "dependent": 0},
+    }
+    v = validate_analysis_report(report)
+    assert any("invalid stability" in x for x in v)
