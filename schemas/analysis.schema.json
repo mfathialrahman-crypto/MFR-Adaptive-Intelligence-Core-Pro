@@ -125,33 +125,28 @@
       "items": {
         "type": "object",
         "required": [
-          "priority",
           "action",
-          "reason",
-          "urgency"
+          "utility",
+          "risk"
         ],
         "properties": {
-          "priority": {
-            "type": "integer",
-            "minimum": 1
-          },
           "action": {
             "type": "string"
           },
-          "reason": {
-            "type": "string"
+          "utility": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0
           },
-          "urgency": {
-            "type": "string",
-            "enum": [
-              "high",
-              "medium",
-              "low"
-            ]
+          "risk": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0
           }
-        }
+        },
+        "additionalProperties": false
       },
-      "description": "Priority-ordered actionable recommendations."
+      "description": "Priority-ordered actions with expected utility and risk. Highest utility first."
     },
     "recommended_action": {
       "type": [
