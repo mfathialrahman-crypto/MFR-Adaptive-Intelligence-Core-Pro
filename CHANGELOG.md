@@ -1,3 +1,14 @@
+## 2.2.19+pro — 2026-12-10 (cycle)
+
+### Improved
+- Aligned public analysis schema (`schemas/analysis.schema.json`) with the actual runtime decision-layer contract for `ranked_actions` (action + utility + risk). Previous schema described a different structure that was not produced.
+- Strengthens contract accuracy without changing runtime behavior.
+- Version aligned across version.py, pyproject.toml, README, and module docstring.
+
+### Verified
+- Local verification: pytest 40/40 passed, 98% coverage, mypy --strict clean.
+- No P0/P1. Stability preserved. Public surface now accurately describes the implemented decision layer.
+
 ## 2.2.18+pro — 2026-12-09 (cycle)
 
 ### Fixed
