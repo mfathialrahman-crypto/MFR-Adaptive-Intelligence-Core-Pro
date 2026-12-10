@@ -487,3 +487,20 @@ def test_validate_recommended_action_type():
     }
     violations = validate_analysis_report(base)
     assert any("recommended_action must be a string or null" in v for v in violations)
+
+
+def test_ranked_actions_match_schema_shape():
+    """Regression: ranked_actions items must match the public schema (action, utility, risk)."""
+    rec = IntelligenceRecord(
+        question="schema shape?",
+        evidence=[Evidence("yes", "s", 0.9, independent=True)],
+    )
+    r = rec.analyze()
+    actions = r["ranked_actions"]
+    assert isinstance(actions, list) and len(actions) >= 1
+    for a in actions:
+        assert set(a.keys()) == {"action", "utility", "risk"}
+        assert isinstance(a["action"], str) and a["action"]
+        assert isinstance(a["utility"], (int, float)) and 0.0 <= a["utility"] <= 1.0
+        assert isinstance(a["risk"], (int, float)) and 0.0 <= a["risk"] <= 1.0
+    assert validate_analysis_report(r) == []
