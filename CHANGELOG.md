@@ -1,3 +1,14 @@
+## 2.2.19+pro — 2026-12-10 (cycle)
+
+### Improved
+- Added regression tests for empty stdin CLI path (`test_cli_empty_stdin_error`) and invalid stability in `validate_analysis_report` (`test_validate_invalid_stability`).
+- Added direct coverage for `_validate_iso8601` early guards on non-string/empty inputs.
+- Coverage raised from 98% to 99% (only the `if __name__` guard remains uncovered, as expected).
+
+### Verified
+- Local verification: pytest 42/42 passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1. Stability preserved. Public contract intact.
+
 ## 2.2.18+pro — 2026-12-09 (cycle)
 
 ### Fixed
