@@ -1,3 +1,13 @@
+## 2.2.19+pro — 2026-12-10 (cycle)
+
+### Added
+- Transparent `claim_posteriors` field in analysis reports: includes alpha, beta, posterior_mean, ci_width, and total_weight for the top claims. Additive, non-breaking improvement for auditability of the Bayesian update process.
+- Updated JSON schema to document the optional field.
+
+### Verified
+- Local verification: pytest (expected 39+ passed), high coverage, mypy --strict clean.
+- Public contract preserved (required fields unchanged).
+
 ## 2.2.18+pro — 2026-12-09 (cycle)
 
 ### Fixed

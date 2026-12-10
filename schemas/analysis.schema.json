@@ -183,6 +183,33 @@
         "dependent"
       ],
       "additionalProperties": false
+    },
+    "claim_posteriors": {
+      "type": "array",
+      "description": "Transparent Bayesian posterior parameters (alpha/beta/mean/CI/weight) for top claims. Additive field for improved auditability of the reasoning process.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "claim": {
+            "type": "string"
+          },
+          "alpha": {
+            "type": "number"
+          },
+          "beta": {
+            "type": "number"
+          },
+          "posterior_mean": {
+            "type": "number"
+          },
+          "ci_width": {
+            "type": "number"
+          },
+          "total_weight": {
+            "type": "number"
+          }
+        }
+      }
     }
   },
   "additionalProperties": true

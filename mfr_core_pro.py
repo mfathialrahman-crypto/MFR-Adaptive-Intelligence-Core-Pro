@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.18+pro
+MFR Adaptive Intelligence Core Pro v2.2.19+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -185,6 +185,7 @@ class IntelligenceRecord:
                 ranked_actions=[{"action": "Collect more evidence", "utility": 0.0, "risk": 1.0}],
                 recommended_action="Collect more evidence",
                 evidence_summary={"total": 0, "independent": 0, "dependent": 0},
+                claim_posteriors=[],
                 analyzed_at=now,
             )
             return report
@@ -208,14 +209,24 @@ class IntelligenceRecord:
                 stats["indep_weight"] += e.weight
 
         ranked_claims: List[Tuple[str, float, float]] = []
+        claim_posteriors: List[Dict[str, Any]] = []
         for claim, stats in claim_stats.items():
             total = stats["alpha"] + stats["beta"]
             mean = stats["alpha"] / total if total > 0 else 0.5
             var = (stats["alpha"] * stats["beta"]) / (total ** 2 * (total + 1)) if total > 1 else 0.25
             ci_width = 1.96 * math.sqrt(max(var, 0.0))
             ranked_claims.append((claim, mean, ci_width))
+            claim_posteriors.append({
+                "claim": claim,
+                "alpha": round(stats["alpha"], 4),
+                "beta": round(stats["beta"], 4),
+                "posterior_mean": round(mean, 4),
+                "ci_width": round(ci_width, 4),
+                "total_weight": round(stats["weight"], 4),
+            })
 
         ranked_claims.sort(key=lambda x: x[1], reverse=True)
+        claim_posteriors.sort(key=lambda x: x["posterior_mean"], reverse=True)
         top_claim_str, top_mean, top_ci = ranked_claims[0]
         second_mean = ranked_claims[1][1] if len(ranked_claims) > 1 else 0.0
 
@@ -274,6 +285,7 @@ class IntelligenceRecord:
                 "independent": independent_count,
                 "dependent": dependent_count,
             },
+            claim_posteriors=claim_posteriors[:5],
             analyzed_at=now,
         )
         return report
@@ -305,6 +317,7 @@ class IntelligenceRecord:
             "ranked_actions": kwargs.get("ranked_actions", []),
             "recommended_action": kwargs.get("recommended_action"),
             "evidence_summary": kwargs.get("evidence_summary", {"total": 0, "independent": 0, "dependent": 0}),
+            "claim_posteriors": kwargs.get("claim_posteriors", []),
         }
         return report
 

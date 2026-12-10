@@ -487,3 +487,28 @@ def test_validate_recommended_action_type():
     }
     violations = validate_analysis_report(base)
     assert any("recommended_action must be a string or null" in v for v in violations)
+
+
+def test_claim_posteriors_present_and_structured():
+    """New transparent field must be present and contain expected keys for multi-evidence case."""
+    rec = IntelligenceRecord(
+        question="Does the posterior transparency work?",
+        evidence=[
+            Evidence("yes", "test", 0.9, independent=True, weight=1.0),
+            Evidence("yes", "test2", 0.85, independent=True, weight=1.0),
+            Evidence("maybe", "test3", 0.6, independent=False, weight=0.5),
+        ],
+    )
+    report = rec.analyze()
+    assert "claim_posteriors" in report
+    posts = report["claim_posteriors"]
+    assert isinstance(posts, list)
+    assert len(posts) >= 1
+    top = posts[0]
+    for key in ("claim", "alpha", "beta", "posterior_mean", "ci_width", "total_weight"):
+        assert key in top
+    assert isinstance(top["posterior_mean"], float)
+    assert 0.0 <= top["posterior_mean"] <= 1.0
+    # zero-evidence path
+    r0 = IntelligenceRecord(question="empty").analyze()
+    assert r0["claim_posteriors"] == []
