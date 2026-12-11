@@ -1,3 +1,12 @@
+## 2.2.18+pro — 2026-12-11 (coverage cycle)
+
+### Improved
+- test: added edge-path coverage for ISO validation, report field requirements, and CLI error branches. Tests now 43/43; coverage 99%.
+
+### Verified
+- Local: pytest 43 passed, 99% coverage, mypy --strict clean. No production code changes.
+
+
 ## 2.2.18+pro — 2026-12-09 (cycle)
 
 ### Fixed
