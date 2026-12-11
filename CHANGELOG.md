@@ -1,3 +1,13 @@
+## 2.2.19+pro — 2026-12-12 (cycle)
+
+### Added
+- Reference pure-Python side-effect ledger (`side_effect_ledger.py`) implementing the RFC-0003 state machine (PROPOSED → ... → CONFIRMED | UNKNOWN | FAILED).
+- Enforces approval binding to payload hash, idempotency-key duplicate prevention, UNKNOWN on timeout (no auto-retry), verifier-only CONFIRMED, and reconciliation paths.
+- 9 regression tests covering timeout→UNKNOWN, duplicate key block, payload mismatch, reconcile to CONFIRMED/FAILED, and audit trail.
+
+### Verified
+- Local: existing 39/39 tests still pass (98% coverage on core), new ledger tests 9/9 pass. No regressions.
+
 ## 2.2.18+pro — 2026-12-09 (cycle)
 
 ### Fixed
