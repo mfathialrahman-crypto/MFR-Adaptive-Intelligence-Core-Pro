@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "mfr-adaptive-intelligence-core-pro"
-version = "2.2.18+pro"
+version = "2.2.19+pro"
 description = "MFR Adaptive Intelligence Core Pro — Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer. Transparent adaptive intelligence core of the FathiMind ecosystem. Zero-dependency public MIT package."
 readme = "README.md"
 requires-python = ">=3.10"
@@ -30,7 +30,7 @@ mfr-core = "mfr_core_pro:main"
 dev = ["pytest>=7.0", "pytest-cov>=4.0", "mypy>=1.0"]
 
 [tool.setuptools]
-py-modules = ["mfr_core_pro", "version"]
+py-modules = ["mfr_core_pro", "version", "side_effect_ledger"]
 
 [tool.pytest.ini_options]
 testpaths = ["."]
