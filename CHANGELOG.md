@@ -1,3 +1,7 @@
+## 2.2.19+pro — 2026-12-12
+
+- Added minimal SideEffectLedger (RFC-0003): state machine, idempotency, UNKNOWN recovery, independent confirmation. Zero-dependency. 8 new tests.
+
 ## 2.2.18+pro — 2026-12-09 (cycle)
 
 ### Fixed
