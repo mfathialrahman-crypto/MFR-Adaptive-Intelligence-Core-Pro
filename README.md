@@ -3,14 +3,14 @@
 [![Tests](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/workflows/run-demo.yml/badge.svg)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/workflows/run-demo.yml)
 [![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-2.2.18%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/blob/main/version.py)
+[![Version](https://img.shields.io/badge/version-2.2.19%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/blob/main/version.py)
 
 **Evidence → Bayesian Reasoning → Verification → Self-Improvement**
 
 Transparent adaptive intelligence core of the FathiMind ecosystem.  
 Zero-dependency public MIT package. Deterministic, auditable, and evidence-first.
 
-**Current version:** `2.2.18+pro` (see `version.py`)
+**Current version:** `2.2.19+pro` (see `version.py`)
 
 ## Architecture (public decision layer)
 
@@ -54,3 +54,7 @@ mypy --strict mfr_core_pro.py version.py
 ```
 
 See `AGENTS.md` for the engineering constitution.
+
+## Reference: Side-Effect Ledger
+
+A pure-Python reference implementation of the FathiMind RFC-0003 externally verified side-effect ledger is included (`side_effect_ledger.py`). It enforces the state machine, idempotency, approval binding, and UNKNOWN recovery. See tests in `test_side_effect_ledger.py`.
