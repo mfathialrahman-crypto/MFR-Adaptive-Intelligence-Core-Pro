@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed in repository: 2026-12-11 23:16 +04 (cycle: independent full local verification. pytest 39/39 passed in 0.15s, coverage 98%, mypy --strict clean. Version 2.2.18+pro. AGENTS.md constitution confirmed present and updated. No P0/P1. Stability preserved. Continuous cycle continues.)*
+*Last reviewed and confirmed in repository: 2026-12-12 00:20 +04 (cycle: added SideEffectLedger module + tests. pytest 47/47 passed, coverage ≥94%, mypy --strict clean. Version 2.2.19+pro. Side-effect UNKNOWN semantics verified. No P0/P1. Stability preserved. Continuous cycle continues.)*
