@@ -3,14 +3,14 @@
 [![Tests](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/workflows/run-demo.yml/badge.svg)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/workflows/run-demo.yml)
 [![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-2.2.18%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/blob/main/version.py)
+[![Version](https://img.shields.io/badge/version-2.2.19%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/blob/main/version.py)
 
 **Evidence → Bayesian Reasoning → Verification → Self-Improvement**
 
 Transparent adaptive intelligence core of the FathiMind ecosystem.  
 Zero-dependency public MIT package. Deterministic, auditable, and evidence-first.
 
-**Current version:** `2.2.18+pro` (see `version.py`)
+**Current version:** `2.2.19+pro` (see `version.py`)
 
 ## Architecture (public decision layer)
 
@@ -46,11 +46,21 @@ mfr-core --demo
 python mfr_core_pro.py
 ```
 
+## Side-Effect Ledger
+
+Optional zero-dependency module implementing RFC-0003 state machine and UNKNOWN recovery.
+
+```python
+from side_effect_ledger import SideEffectLedger
+led = SideEffectLedger()
+entry = led.propose("send_message", "channel:ops", {"text": "hi"})
+```
+
 ## Development
 
 ```bash
-python -m pytest test_mfr_core_pro.py -v --cov=mfr_core_pro --cov-fail-under=85
-mypy --strict mfr_core_pro.py version.py
+python -m pytest -v --cov=mfr_core_pro --cov=side_effect_ledger --cov-fail-under=85
+mypy --strict mfr_core_pro.py side_effect_ledger.py version.py
 ```
 
 See `AGENTS.md` for the engineering constitution.
