@@ -490,3 +490,59 @@ def test_cli_tty_no_input_prints_help(capsys, monkeypatch):
     captured = capsys.readouterr()
     assert "No input provided" in captured.err
     assert "usage:" in captured.err.lower() or "MFR Adaptive" in captured.err
+
+
+def test_validate_iso8601_empty_string():
+    """Empty or whitespace created_at must be rejected at the validator."""
+    with pytest.raises(ValueError, match="non-empty string"):
+        IntelligenceRecord.from_json(json.dumps({
+            "question": "q",
+            "created_at": "   ",
+            "evidence": [],
+        }))
+    with pytest.raises(ValueError, match="non-empty string"):
+        IntelligenceRecord.from_json(json.dumps({
+            "question": "q",
+            "created_at": "",
+            "evidence": [],
+        }))
+
+
+def test_validate_invalid_stability():
+    """Invalid stability value must be reported by the contract validator."""
+    base = {
+        "status": "PROVISIONAL_FINDING",
+        "stability": "broken",  # not in VALID_STABILITY
+        "decision_confidence": 0.5,
+        "expected_utility": 0.4,
+        "ranked_actions": [],
+        "recommended_action": "wait",
+    }
+    violations = validate_analysis_report(base)
+    assert any("invalid stability" in v for v in violations)
+
+
+def test_cli_stdin_empty_non_tty(capsys, monkeypatch):
+    """Non-TTY empty stdin must exit 1 with clear message (no hang)."""
+    import sys
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
+    monkeypatch.setattr(sys.stdin, "read", lambda: "   \n")
+    rc = main([])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "no JSON input provided" in captured.err
+
+
+def test_sample_organizational_decision_kernel():
+    """Organizational Decision Kernel sample must produce a stable provisional finding favoring independent evidence."""
+    from pathlib import Path
+    raw = Path("sample_org_decision.json").read_text(encoding="utf-8")
+    report = analyze_json(raw)
+    assert report["status"] == "PROVISIONAL_FINDING"
+    assert report["stability"] == "stable"
+    assert report["decision_confidence"] > 0.6
+    assert "Require independent evidence first" in report.get("conclusion", "")
+    assert report["recommended_action"] is not None
+    assert "fingerprint" in report and len(report["fingerprint"]) == 64
+    assert report["evidence_summary"]["independent"] >= 3
+    assert validate_analysis_report(report) == []

@@ -1,3 +1,14 @@
+## 2.2.19+pro — 2026-12-12
+
+### Improved
+- Coverage of remaining validation and CLI edge paths: empty/whitespace `created_at`, invalid stability in report contract, and non-TTY empty stdin (clear exit instead of silent failure).
+- Added regression test for the Organizational Decision Kernel sample (`sample_org_decision.json`): asserts PROVISIONAL_FINDING, stable, high decision confidence, independent-evidence preference, fingerprint, and schema compliance.
+- Version aligned to 2.2.19+pro.
+
+### Verified
+- Local: 44/44 pytest passed, 99% coverage, mypy --strict clean.
+- No functional changes to production decision logic. Stability preserved.
+
 ## 2.2.18+pro — 2026-12-12 (cycle)
 
 ### Improved
