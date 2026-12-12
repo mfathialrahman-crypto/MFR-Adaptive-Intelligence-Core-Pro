@@ -1,0 +1,39 @@
+{
+  "question": "Should the public Core Pro accept a new organizational decision without additional independent evidence?",
+  "prior_belief": 0.4,
+  "alternatives": [
+    "Accept and ship immediately",
+    "Require two independent evidence sources first",
+    "Defer until next CI green matrix"
+  ],
+  "evidence": [
+    {
+      "claim": "Require independent evidence first",
+      "source": "AGENTS.md constitution + doctrine",
+      "reliability": 0.95,
+      "independent": true,
+      "weight": 1.5
+    },
+    {
+      "claim": "Require independent evidence first",
+      "source": "Core Pro status machine + confidence floor",
+      "reliability": 0.93,
+      "independent": true,
+      "weight": 1.2
+    },
+    {
+      "claim": "Require independent evidence first",
+      "source": "Recent CI green on main (verified matrix)",
+      "reliability": 0.9,
+      "independent": true,
+      "weight": 1.0
+    },
+    {
+      "claim": "Accept and ship immediately",
+      "source": "Speed pressure only",
+      "reliability": 0.35,
+      "independent": false,
+      "weight": 0.5
+    }
+  ]
+}
