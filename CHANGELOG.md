@@ -1,3 +1,13 @@
+## 2.2.18+pro — 2026-12-12 (cycle)
+
+### Improved
+- CLI: interactive TTY with no file and no piped input now prints guidance + help and exits 1 instead of hanging on stdin. Safer for direct invocation.
+- Added regression test for the TTY no-input path. Adjusted existing TTY test to match non-hanging behavior.
+
+### Verified
+- Local verification: 40/40 pytest passed, 98% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1. Stability preserved. Public contract intact.
+
 ## 2.2.18+pro — 2026-12-09 (cycle)
 
 ### Fixed
