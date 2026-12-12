@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed in repository: 2026-12-12 14:13 +04 (cycle: independent full-repo inspection. AGENTS.md constitution verified present and aligned. Local verification: 39/39 pytest passed, 98% coverage, mypy --strict clean. Version 2.2.18+pro. CI green on main. No P0/P1 issues. Continuous improvement cycle active. File saved and updated on main.)*
+*Last reviewed and confirmed in repository: 2026-12-12 16:20 +04 (cycle: CLI interactive reliability — prevent TTY hang on no-input by printing guidance + help and exiting 1. Local verification: 40/40 pytest passed, 98% coverage, mypy --strict clean. Version 2.2.18+pro. No P0/P1. Stability preserved. File updated and saved on main.)*
