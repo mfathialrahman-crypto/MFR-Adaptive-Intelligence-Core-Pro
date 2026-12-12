@@ -3,7 +3,9 @@ from mfr_core_pro import MAX_CLAIM_LENGTH, MAX_SOURCE_LENGTH, MAX_QUESTION_LENGT
 import json
 import math
 import pytest
+import sys
 from mfr_core_pro import (
+    _validate_iso8601,
     Evidence,
     IntelligenceRecord,
     VERSION,
@@ -487,3 +489,38 @@ def test_validate_recommended_action_type():
     }
     violations = validate_analysis_report(base)
     assert any("recommended_action must be a string or null" in v for v in violations)
+
+
+def test_validate_iso8601_empty_and_bad():
+    """Cover empty and invalid ISO paths."""
+    with pytest.raises(ValueError, match="non-empty"):
+        _validate_iso8601("")
+    with pytest.raises(ValueError, match="non-empty"):
+        _validate_iso8601("   ")
+    with pytest.raises(ValueError, match="invalid ISO"):
+        _validate_iso8601("not-a-date")
+
+
+def test_validate_report_missing_required():
+    """Cover missing required field path."""
+    incomplete = {"status": "PROVISIONAL_FINDING"}
+    violations = validate_analysis_report(incomplete)
+    assert any("missing required field" in v for v in violations)
+
+
+def test_cli_file_not_found_path(tmp_path, capsys):
+    """Cover FileNotFoundError branch in main."""
+    missing = tmp_path / "nope.json"
+    rc = main([str(missing)])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "Error reading file" in captured.err
+
+
+def test_cli_empty_stdin(monkeypatch, capsys):
+    """Cover empty stdin path."""
+    monkeypatch.setattr(sys, "stdin", type("S", (), {"read": lambda self: ""})())
+    rc = main([])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "no JSON input provided" in captured.err
