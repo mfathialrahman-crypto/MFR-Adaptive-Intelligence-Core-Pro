@@ -1,3 +1,13 @@
+## 2.2.19+pro — 2026-12-14 (cycle)
+
+### Fixed
+- Schema contract: aligned `schemas/analysis.schema.json` `ranked_actions` items to the actual runtime shape (`action`, `utility`, `risk`) produced by the decision layer. Previous schema required `priority`/`reason`/`urgency` which the implementation never emitted, creating public contract drift.
+- Version aligned across version.py, pyproject.toml, README, and module docstring.
+
+### Verified
+- Local verification: 43/43 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1. Stability preserved. Public contract now matches implementation.
+
 ## 2.2.18+pro — 2026-12-13 (cycle)
 
 ### Improved
