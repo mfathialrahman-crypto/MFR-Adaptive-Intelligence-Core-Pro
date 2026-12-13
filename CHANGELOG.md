@@ -1,3 +1,14 @@
+## 2.2.18+pro — 2026-12-13 (cycle)
+
+### Improved
+- Tests: added coverage for empty non-TTY stdin CLI path, invalid stability in validate_analysis_report, and direct empty/whitespace rejection in _validate_iso8601 helper.
+- Coverage raised from 98% to 99% (only the standard `if __name__ == "__main__"` guard remains uncovered).
+- Strengthens regression safety for CLI and validation edge cases without changing runtime behavior.
+
+### Verified
+- Local verification: 44/44 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1. Stability preserved. Public contract intact.
+
 ## 2.2.18+pro — 2026-12-12 (cycle)
 
 ### Improved
