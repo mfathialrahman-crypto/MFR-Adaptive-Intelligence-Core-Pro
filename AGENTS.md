@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed: 2026-12-13 19:21 +04. Cycle: full remote inspection of public Core Pro (tree, version.py 2.2.18+pro, README, pyproject, CI runs). Latest workflow run 1093 success. No open issues. Constitution present. Highest next value is private-engine adoption of side-effect ledger (FathiMind #13). File updated and saved on main.*
+*Last reviewed and confirmed: 2026-12-14 00:30 +04. Cycle: local clone + full test run (43/43 pass, 99% cov, mypy clean). Detected and fixed public schema contract drift on ranked_actions (aligned to actual action/utility/risk shape). Version bumped to 2.2.19+pro. Highest next value remains private-engine adoption of side-effect ledger and reviewing open PRs for merge readiness. File updated and saved on main.*
