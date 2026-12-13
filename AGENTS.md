@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed: 2026-12-13 10:16 +04. Cycle: independent local verification of public Core Pro. Tests 44/44 passed, 99% cov on mfr_core_pro.py, mypy --strict clean. Version 2.2.18+pro aligned. No P0/P1. Constitution present. Highest next value is private-engine adoption of side-effect ledger where applicable.*
+*Last reviewed and confirmed: 2026-12-13 12:20 +04. Cycle: full local clone of main + pytest + mypy. Tests 40/40 passed, 98% coverage on mfr_core_pro.py (5 lines uncovered), mypy --strict clean. Version 2.2.18+pro aligned across version.py, pyproject.toml, README. No P0/P1. Constitution present and verified. Highest next value remains private-engine adoption of externally verified side-effect ledger (FathiMind #13).*
