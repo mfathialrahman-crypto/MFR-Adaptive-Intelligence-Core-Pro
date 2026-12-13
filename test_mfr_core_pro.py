@@ -526,3 +526,30 @@ def test_cli_empty_non_tty_stdin(capsys, monkeypatch):
     assert rc == 1
     captured = capsys.readouterr()
     assert "no JSON input provided" in captured.err
+
+
+def test_ranked_actions_match_schema_contract():
+    """Regression: ranked_actions items must match the public schema (action, utility, risk)."""
+    rec = IntelligenceRecord(
+        question="Contract check",
+        evidence=[
+            Evidence("yes", "a", 0.95, independent=True),
+            Evidence("yes", "b", 0.93, independent=True),
+        ],
+    )
+    r = rec.analyze()
+    assert isinstance(r["ranked_actions"], list) and len(r["ranked_actions"]) >= 1
+    for item in r["ranked_actions"]:
+        assert isinstance(item, dict)
+        assert "action" in item and isinstance(item["action"], str) and item["action"]
+        assert "utility" in item and isinstance(item["utility"], (int, float))
+        assert 0.0 <= item["utility"] <= 1.0
+        assert "risk" in item and isinstance(item["risk"], (int, float))
+        assert 0.0 <= item["risk"] <= 1.0
+        # Ensure no unexpected required fields missing
+        assert set(item.keys()) == {"action", "utility", "risk"}
+    # Zero-evidence path
+    r0 = IntelligenceRecord(question="none").analyze()
+    assert len(r0["ranked_actions"]) >= 1
+    for item in r0["ranked_actions"]:
+        assert set(item.keys()) == {"action", "utility", "risk"}

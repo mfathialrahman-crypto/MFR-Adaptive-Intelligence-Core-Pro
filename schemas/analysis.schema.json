@@ -112,7 +112,7 @@
       "type": "number",
       "minimum": 0.0,
       "maximum": 1.0,
-      "description": "Risk-adjusted expected utility derived from confidence and CI width."
+      "description": "Risk-adjusted expected utility derived from decision confidence."
     },
     "risk_adjusted_confidence": {
       "type": "number",
@@ -122,36 +122,31 @@
     },
     "ranked_actions": {
       "type": "array",
+      "description": "Ranked actionable recommendations with expected utility and risk. Ordered by utility descending.",
       "items": {
         "type": "object",
         "required": [
-          "priority",
           "action",
-          "reason",
-          "urgency"
+          "utility",
+          "risk"
         ],
         "properties": {
-          "priority": {
-            "type": "integer",
-            "minimum": 1
-          },
           "action": {
             "type": "string"
           },
-          "reason": {
-            "type": "string"
+          "utility": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0
           },
-          "urgency": {
-            "type": "string",
-            "enum": [
-              "high",
-              "medium",
-              "low"
-            ]
+          "risk": {
+            "type": "number",
+            "minimum": 0.0,
+            "maximum": 1.0
           }
-        }
-      },
-      "description": "Priority-ordered actionable recommendations."
+        },
+        "additionalProperties": false
+      }
     },
     "recommended_action": {
       "type": [
