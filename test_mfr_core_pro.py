@@ -490,3 +490,39 @@ def test_cli_tty_no_input_prints_help(capsys, monkeypatch):
     captured = capsys.readouterr()
     assert "No input provided" in captured.err
     assert "usage:" in captured.err.lower() or "MFR Adaptive" in captured.err
+
+
+def test_validate_iso8601_empty_and_whitespace():
+    """Direct coverage of empty/whitespace rejection in _validate_iso8601."""
+    from mfr_core_pro import _validate_iso8601
+    with pytest.raises(ValueError, match="created_at must be a non-empty string"):
+        _validate_iso8601("")
+    with pytest.raises(ValueError, match="created_at must be a non-empty string"):
+        _validate_iso8601("   ")
+    with pytest.raises(ValueError, match="created_at must be a non-empty string"):
+        _validate_iso8601(123)  # type: ignore[arg-type]
+
+
+def test_validate_invalid_stability():
+    """Regression: invalid stability value is reported."""
+    base = {
+        "status": "PROVISIONAL_FINDING",
+        "stability": "broken",  # invalid
+        "decision_confidence": 0.5,
+        "expected_utility": 0.5,
+        "ranked_actions": [],
+        "recommended_action": "monitor",
+    }
+    violations = validate_analysis_report(base)
+    assert any("invalid stability" in v for v in violations)
+
+
+def test_cli_empty_non_tty_stdin(capsys, monkeypatch):
+    """Empty non-TTY stdin exits 1 with clear error instead of proceeding."""
+    import sys
+    monkeypatch.setattr(sys.stdin, "isatty", lambda: False)
+    monkeypatch.setattr(sys.stdin, "read", lambda: "   ")
+    rc = main([])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "no JSON input provided" in captured.err

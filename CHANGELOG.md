@@ -6,7 +6,7 @@
 - Strengthens regression safety for CLI and validation edge cases without changing runtime behavior.
 
 ### Verified
-- Local verification: 44/44 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- Local verification: 43/43 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
 - No P0/P1. Stability preserved. Public contract intact.
 
 ## 2.2.18+pro — 2026-12-12 (cycle)
