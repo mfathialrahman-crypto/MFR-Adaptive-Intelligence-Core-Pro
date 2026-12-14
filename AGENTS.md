@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed: 2026-12-14 13:19 +04. Cycle: remote inspection of public surfaces + confirmation AGENTS.md already present and synchronized. Core Pro CI green, version 2.2.19+pro aligned, no P0/P1. Next high-value: isolated RFC-0003 side-effect ledger on private engines (Issue #13). File updated and saved on main.*
+*Last reviewed and confirmed: 2026-12-14 14:15 +04. Cycle: independent local clone + verification. 43/43 pytest passed, 99% coverage on mfr_core_pro.py, version 2.2.19+pro aligned, CI green on recent runs, no P0/P1. AGENTS.md constitution present and synchronized on public surfaces. Next high-value remains isolated RFC-0003 side-effect ledger on private engines (Issue #13). File updated and saved on main.*
