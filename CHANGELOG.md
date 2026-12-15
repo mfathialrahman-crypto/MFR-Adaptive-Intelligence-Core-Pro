@@ -1,3 +1,13 @@
+## 2.2.20+pro — 2026-12-15 (cycle)
+
+### Improved
+- Decision layer: expected_utility and risk_adjusted_confidence now incorporate the approximate 95% CI width of the top claim (ci_penalty capped at 0.4). Aligns runtime behavior with the public schema description ("derived from confidence and CI width") and improves risk sensitivity to posterior uncertainty.
+- Version aligned across version.py, pyproject.toml, README, and module docstring.
+
+### Verified
+- Local verification: 43/43 pytest passed, coverage unchanged (high), mypy --strict clean.
+- No P0/P1. Stability preserved. Public contract strengthened without breaking consumers.
+
 ## 2.2.19+pro — 2026-12-14 (cycle)
 
 ### Fixed

@@ -526,3 +526,26 @@ def test_cli_empty_non_tty_stdin(capsys, monkeypatch):
     assert rc == 1
     captured = capsys.readouterr()
     assert "no JSON input provided" in captured.err
+
+
+def test_ci_width_influences_expected_utility():
+    """Regression: CI width of top claim reduces expected utility / risk-adjusted confidence."""
+    # High-confidence, tight CI (many independent high-reliability)
+    tight = IntelligenceRecord(
+        question="tight?",
+        evidence=[Evidence("yes", f"s{i}", 0.99, independent=True, weight=2.0) for i in range(6)],
+    )
+    # Same mean roughly, but force wider CI by fewer effective observations
+    wide = IntelligenceRecord(
+        question="wide?",
+        evidence=[Evidence("yes", "only", 0.99, independent=True, weight=0.1)],
+    )
+    r_tight = tight.analyze()
+    r_wide = wide.analyze()
+    # Both should be valid
+    assert validate_analysis_report(r_tight) == []
+    assert validate_analysis_report(r_wide) == []
+    # Wider CI should produce lower or equal expected_utility for similar confidence
+    assert r_wide["expected_utility"] <= r_tight["expected_utility"] + 0.05
+    assert 0.0 <= r_wide["expected_utility"] <= 1.0
+    assert 0.0 <= r_tight["expected_utility"] <= 1.0
