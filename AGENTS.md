@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed: 2026-12-17 01:30 +04. Cycle: prior_belief now correctly seeds the Beta prior (was previously ignored). pytest 46/46 passed, 99% coverage, mypy --strict clean. Public Core Pro at v2.2.22+pro. No P0/P1. Stability preserved.*
+*Last reviewed and confirmed: 2026-12-17 02:20 +04. Cycle: public version badge aligned to version.py single source of truth (2.2.23+pro). pytest 46/46 passed, 99% coverage, mypy --strict clean. Public Core Pro at v2.2.23+pro. No P0/P1. Stability preserved. Documentation accuracy improved.*
