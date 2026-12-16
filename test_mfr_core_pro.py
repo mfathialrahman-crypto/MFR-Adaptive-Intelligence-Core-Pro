@@ -526,3 +526,35 @@ def test_cli_empty_non_tty_stdin(capsys, monkeypatch):
     assert rc == 1
     captured = capsys.readouterr()
     assert "no JSON input provided" in captured.err
+
+
+def test_ci_width_influences_expected_utility():
+    """CI width of top claim reduces expected_utility and risk_adjusted_confidence."""
+    # High reliability, independent -> narrow CI, high EU
+    rec_narrow = IntelligenceRecord(
+        question="narrow ci",
+        evidence=[
+            Evidence("yes", "a", 0.95, independent=True, weight=2.0),
+            Evidence("yes", "b", 0.94, independent=True, weight=2.0),
+            Evidence("yes", "c", 0.93, independent=True, weight=2.0),
+        ],
+    )
+    r_narrow = rec_narrow.analyze()
+    # Lower reliability / mixed -> wider CI
+    rec_wide = IntelligenceRecord(
+        question="wide ci",
+        evidence=[
+            Evidence("yes", "a", 0.6, independent=True),
+            Evidence("no", "b", 0.55, independent=True),
+            Evidence("yes", "c", 0.5, independent=False),
+        ],
+    )
+    r_wide = rec_wide.analyze()
+    assert r_narrow["top_claim"]["ci_width"] < r_wide["top_claim"]["ci_width"]
+    assert r_narrow["expected_utility"] > r_wide["expected_utility"]
+    assert r_narrow["risk_adjusted_confidence"] > r_wide["risk_adjusted_confidence"]
+    # Still valid ranges
+    for r in (r_narrow, r_wide):
+        assert 0.0 <= r["expected_utility"] <= 1.0
+        assert 0.0 <= r["risk_adjusted_confidence"] <= 1.0
+        assert validate_analysis_report(r) == []

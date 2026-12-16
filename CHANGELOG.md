@@ -1,3 +1,13 @@
+## 2.2.20+pro — 2026-12-16 (cycle)
+
+### Improved
+- Decision layer now incorporates the approximate 95% CI width of the top claim into `expected_utility` and `risk_adjusted_confidence` (capped penalty). Aligns runtime with public schema description ("derived from confidence and CI width") and improves risk sensitivity to posterior uncertainty.
+- Version aligned across version.py, pyproject.toml, README, and module docstring.
+
+### Verified
+- Local verification: pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1. Stability preserved. Public contract strengthened without breaking consumers.
+
 ## 2.2.19+pro — 2026-12-14 (cycle)
 
 ### Fixed
