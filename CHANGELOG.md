@@ -1,3 +1,13 @@
+## 2.2.23+pro — 2026-12-17 (cycle)
+
+### Fixed
+- Public surface accuracy: README version badge updated from 2.2.21+pro to 2.2.23+pro to match the single source of truth in version.py (and pyproject.toml / module docstring).
+- Version aligned across all files.
+
+### Verified
+- Local: 46/46 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- No functional change. Documentation and version consistency only. No P0/P1. Stability preserved.
+
 ## 2.2.22+pro — 2026-12-17 (cycle)
 
 ### Fixed
