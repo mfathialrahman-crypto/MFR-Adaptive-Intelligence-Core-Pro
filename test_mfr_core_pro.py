@@ -11,6 +11,7 @@ from mfr_core_pro import (
     validate_analysis_report,
     analyze_json,
     main,
+    report_to_markdown,
 )
 
 
@@ -526,3 +527,26 @@ def test_cli_empty_non_tty_stdin(capsys, monkeypatch):
     assert rc == 1
     captured = capsys.readouterr()
     assert "no JSON input provided" in captured.err
+
+
+def test_report_to_markdown_contains_key_fields():
+    rec = IntelligenceRecord(
+        question="Test question?",
+        evidence=[Evidence("yes", "src", 0.8, independent=True)],
+    )
+    report = rec.analyze()
+    md = report_to_markdown(report)
+    assert "# MFR Analysis Report" in md
+    assert "Test question?" in md
+    assert "Status:" in md
+    assert report["fingerprint"] in md
+    assert "Ranked Actions" in md
+
+
+def test_cli_markdown_flag(capsys):
+    rc = main(["--demo", "--markdown"])
+    assert rc == 0
+    captured = capsys.readouterr()
+    assert "# MFR Analysis Report" in captured.out
+    assert "Is the public core reliable?" in captured.out
+    assert "fingerprint" in captured.out.lower() or "Fingerprint" in captured.out

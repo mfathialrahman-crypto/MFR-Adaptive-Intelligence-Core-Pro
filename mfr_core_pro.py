@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.19+pro
+MFR Adaptive Intelligence Core Pro v2.2.20+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -319,6 +319,49 @@ def fingerprint(question: str, claims: List[str], confidence: float) -> str:
     return sha256(payload.encode("utf-8")).hexdigest()
 
 
+def report_to_markdown(report: Dict[str, Any]) -> str:
+    """Generate a concise human-readable markdown summary of an analysis report."""
+    lines = [
+        "# MFR Analysis Report",
+        "",
+        f"**Version:** {report.get('version', 'unknown')}",
+        f"**Status:** {report.get('status', 'N/A')}",
+        f"**Stability:** {report.get('stability', 'N/A')}",
+        f"**Confidence:** {report.get('confidence', 0):.3f}",
+        f"**Decision Confidence:** {report.get('decision_confidence', 0):.3f}",
+        f"**Recommended Action:** {report.get('recommended_action', 'N/A')}",
+        "",
+        "## Question",
+        str(report.get('question', '')),
+        "",
+        "## Evidence Summary",
+        f"- Total: {report.get('evidence_summary', {}).get('total', 0)}",
+        f"- Independent: {report.get('evidence_summary', {}).get('independent', 0)}",
+        f"- Dependent: {report.get('evidence_summary', {}).get('dependent', 0)}",
+        "",
+        "## Top Claim",
+    ]
+    top = report.get("top_claim")
+    if isinstance(top, dict):
+        lines.append(f"- Claim: {top.get('claim', '')}")
+        lines.append(f"- Posterior Mean: {top.get('posterior_mean', 0):.3f}")
+        lines.append(f"- CI Width: {top.get('ci_width', 0):.3f}")
+    else:
+        lines.append("- None")
+    lines.extend([
+        "",
+        "## Ranked Actions",
+    ])
+    for action in report.get("ranked_actions", []):
+        if isinstance(action, dict):
+            lines.append(f"- {action.get('action', '')} (utility: {action.get('utility', 0):.2f}, risk: {action.get('risk', 0):.2f})")
+    lines.extend([
+        "",
+        f"**Fingerprint:** `{report.get('fingerprint', '')}`",
+        f"**Analyzed at:** {report.get('analyzed_at', '')}",
+    ])
+    return "\n".join(lines)
+
 def validate_analysis_report(report: Dict[str, Any]) -> List[str]:
     violations: List[str] = []
     required = [
@@ -349,6 +392,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--version", action="store_true", help="Show version")
     parser.add_argument("--demo", action="store_true", help="Run demo analysis")
     parser.add_argument("--validate", action="store_true", help="Validate the analysis report")
+    parser.add_argument("--markdown", action="store_true", help="Output report as markdown summary instead of JSON")
     parser.add_argument("json_file", nargs="?", help="Path to JSON record (or stdin)")
     args = parser.parse_args(argv)
 
@@ -366,7 +410,10 @@ def main(argv: Optional[List[str]] = None) -> int:
             ],
         )
         report = demo_rec.analyze()
-        print(json.dumps(report, indent=2))
+        if args.markdown:
+            print(report_to_markdown(report))
+        else:
+            print(json.dumps(report, indent=2))
         if args.validate:
             errs = validate_analysis_report(report)
             if errs:
@@ -397,7 +444,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 
-    print(json.dumps(report, indent=2))
+    if args.markdown:
+        print(report_to_markdown(report))
+    else:
+        print(json.dumps(report, indent=2))
     if args.validate:
         errs = validate_analysis_report(report)
         if errs:
