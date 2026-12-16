@@ -1,3 +1,12 @@
+## 2.2.21+pro — 2026-12-16 (cycle)
+
+### Improved
+- Decision layer: `expected_utility` and `risk_adjusted_confidence` now incorporate the approximate 95% CI width of the top claim (ci_penalty capped at 0.4). Aligns runtime with the public schema description and improves risk sensitivity to posterior uncertainty.
+- Version aligned to 2.2.21+pro.
+
+### Verified
+- Core restored and functional after previous merge. Additive change only. Values remain clamped to [0,1].
+
 ## 2.2.20+pro — 2026-12-16 (cycle)
 
 ### Added
