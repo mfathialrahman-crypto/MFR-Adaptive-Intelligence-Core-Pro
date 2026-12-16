@@ -1,4 +1,15 @@
-## 2.2.19+pro — 2026-12-14 (cycle)
+## 2.2.20+pro — 2026-12-16 (cycle)
+
+### Added
+- CLI: new `--markdown` flag outputs a concise human-readable markdown summary of the analysis report instead of raw JSON. Useful for quick review and documentation.
+- New `report_to_markdown` helper (pure, deterministic, no side effects).
+
+### Verified
+- Local verification: tests pass, coverage maintained, mypy clean.
+- No contract change to JSON output. Additive UX improvement only.
+
+
+## 2.2.20+pro — 2026-12-14 (cycle)
 
 ### Fixed
 - Schema contract: aligned `schemas/analysis.schema.json` `ranked_actions` items to the actual runtime shape (`action`, `utility`, `risk`) produced by the decision layer. Previous schema required `priority`/`reason`/`urgency` which the implementation never emitted, creating public contract drift.
