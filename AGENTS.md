@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed: 2026-12-16 10:17 +04. Cycle: full remote inspection + local clone verification of public Core Pro (pytest 43/43 passed, 99% coverage on mfr_core_pro.py, mypy --strict clean). AGENTS.md constitution verified present, synchronized, and saved on main. No P0/P1 issues. Public Core Pro remains at v2.2.19+pro with aligned version sources. Latest CI on main: success. File confirmed saved on main.*
+*Last reviewed and confirmed: 2026-12-16 17:30 +04. Cycle: full remote inspection + local clone verification of public Core Pro (pytest 43/43 passed, 99% coverage on mfr_core_pro.py, mypy --strict clean). AGENTS.md constitution verified present, synchronized, and saved on main. No P0/P1 issues. Public Core Pro remains at v2.2.19+pro with aligned version sources. Open PR #17 for --markdown UX (CI success). Latest CI on main: success. File confirmed saved on main.*
