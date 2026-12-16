@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.19+pro
+MFR Adaptive Intelligence Core Pro v2.2.20+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -233,8 +233,12 @@ class IntelligenceRecord:
             stability = "stable" if confidence > 0.75 else "provisional"
 
         risk = 1.0 - decision_confidence
-        expected_utility = decision_confidence * (1.0 - risk * 0.3)
-        risk_adjusted_confidence = decision_confidence * (1.0 - 0.2 * risk)
+        # Incorporate approximate 95% CI width as uncertainty penalty (capped)
+        # Aligns runtime with schema description of expected_utility / risk_adjusted_confidence
+        ci_penalty = min(0.5, max(0.0, top_ci))
+        uncertainty_factor = max(0.5, 1.0 - 0.6 * ci_penalty)
+        expected_utility = decision_confidence * (1.0 - risk * 0.3) * uncertainty_factor
+        risk_adjusted_confidence = decision_confidence * (1.0 - 0.2 * risk) * uncertainty_factor
 
         ranked_actions = []
         if status == "PROVISIONAL_FINDING" and stability == "stable":
