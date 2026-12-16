@@ -550,3 +550,32 @@ def test_cli_markdown_flag(capsys):
     assert "# MFR Analysis Report" in captured.out
     assert "Is the public core reliable?" in captured.out
     assert "fingerprint" in captured.out.lower() or "Fingerprint" in captured.out
+
+
+def test_prior_belief_influences_posterior():
+    """Regression: prior_belief must affect the posterior when evidence is limited."""
+    high = IntelligenceRecord(
+        question="prior effect?",
+        prior_belief=0.85,
+        evidence=[Evidence("yes", "weak", 0.55, independent=True)],
+    )
+    low = IntelligenceRecord(
+        question="prior effect?",
+        prior_belief=0.15,
+        evidence=[Evidence("yes", "weak", 0.55, independent=True)],
+    )
+    assert high.analyze()["confidence"] > low.analyze()["confidence"]
+    # With stronger evidence the prior influence shrinks
+    strong_high = IntelligenceRecord(
+        question="prior shrink?",
+        prior_belief=0.9,
+        evidence=[Evidence("yes", f"s{i}", 0.95, independent=True) for i in range(6)],
+    )
+    strong_low = IntelligenceRecord(
+        question="prior shrink?",
+        prior_belief=0.1,
+        evidence=[Evidence("yes", f"s{i}", 0.95, independent=True) for i in range(6)],
+    )
+    diff_strong = abs(strong_high.analyze()["confidence"] - strong_low.analyze()["confidence"])
+    diff_weak = abs(high.analyze()["confidence"] - low.analyze()["confidence"])
+    assert diff_strong < diff_weak

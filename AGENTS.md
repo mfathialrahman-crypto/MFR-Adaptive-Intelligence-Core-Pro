@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed: 2026-12-16 20:25 +04. Cycle: remote inspection + local clone of public Core Pro (pytest 45/45 passed, 99% coverage on mfr_core_pro.py, mypy --strict clean). AGENTS.md constitution verified present and synchronized across primary public repos (FathiMind HQ, Core Pro). No P0/P1 issues. Public Core Pro at v2.2.21+pro with aligned version sources. Open PRs exist but main is green. Latest CI on main: success. File confirmed saved on main.*
+*Last reviewed and confirmed: 2026-12-17 01:30 +04. Cycle: prior_belief now correctly seeds the Beta prior (was previously ignored). pytest 46/46 passed, 99% coverage, mypy --strict clean. Public Core Pro at v2.2.22+pro. No P0/P1. Stability preserved.*

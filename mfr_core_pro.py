@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.21+pro
+MFR Adaptive Intelligence Core Pro v2.2.22+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -189,7 +189,7 @@ class IntelligenceRecord:
             )
             return report
 
-        claim_stats: Dict[str, Dict[str, float]] = defaultdict(lambda: {"alpha": PRIOR_STRENGTH * 0.5, "beta": PRIOR_STRENGTH * 0.5, "weight": 0.0, "indep_weight": 0.0})
+        claim_stats: Dict[str, Dict[str, float]] = defaultdict(lambda: {"alpha": PRIOR_STRENGTH * self.prior_belief, "beta": PRIOR_STRENGTH * (1.0 - self.prior_belief), "weight": 0.0, "indep_weight": 0.0})
         independent_count = 0
         dependent_count = 0
         for e in self.evidence:
