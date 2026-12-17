@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed: 2026-12-17 03:20 +04. Cycle: version badge in README aligned to 2.2.22+pro (was 2.2.21). AGENTS.md constitution present and saved on main. Prior prior_belief fix verified in previous cycle (pytest 46/46, 99% cov, mypy clean). No P0/P1. Stability preserved. File confirmed on GitHub.*
+*Last reviewed and confirmed: 2026-12-17 05:20 +04. Cycle: remote clone + local verification (pytest 46/46 passed, mypy --strict clean). AGENTS.md constitution present and saved on main. No P0/P1. Stability preserved. File confirmed on GitHub.*
