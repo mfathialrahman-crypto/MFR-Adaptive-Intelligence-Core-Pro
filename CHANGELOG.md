@@ -5,7 +5,7 @@
 - Version aligned to 2.2.23+pro.
 
 ### Verified
-- Local: 47/47 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- Local: 46/46 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
 - No P0/P1. Stability preserved. Public contract strengthened additively.
 
 ## 2.2.22+pro — 2026-12-17 (cycle)
