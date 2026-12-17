@@ -41,6 +41,12 @@
     "question": {
       "type": "string"
     },
+    "prior_belief": {
+      "type": "number",
+      "minimum": 0.0,
+      "maximum": 1.0,
+      "description": "The prior belief used to seed the Beta distribution for this analysis. Additive for auditability."
+    },
     "confidence": {
       "type": "number",
       "minimum": 0.0,
