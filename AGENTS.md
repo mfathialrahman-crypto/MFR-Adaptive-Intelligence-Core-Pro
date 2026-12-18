@@ -319,3 +319,8 @@ Be conservative about breaking working systems.
 Be rigorous about verification.
 Be honest about limitations.
 Continuously raise the engineering quality of this repository.
+
+---
+
+**Last reviewed:** 2026-12-18 20:22 +04  
+**Cycle:** Independent verification — remote inspection of public Core Pro (v2.2.26+pro). Version alignment restored (pyproject.toml matched to version.py). CI version-consistency job was failing; fixed. No P0/P1 issues. Stability preserved. Continuous improvement active.
