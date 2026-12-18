@@ -503,28 +503,29 @@ def test_validate_iso8601_empty_and_whitespace():
 
 
 def test_prior_belief_influences_weak_evidence():
-    """Weak evidence should be pulled toward the stated prior."""
-    low_prior = IntelligenceRecord(
-        question="q",
-        prior_belief=0.2,
-        evidence=[Evidence("yes", "s", 0.5, weight=0.5)],
-    )
-    high_prior = IntelligenceRecord(
-        question="q",
+    """Prior belief must shift the posterior when evidence is weak."""
+    rec_high = IntelligenceRecord(
+        question="prior test",
         prior_belief=0.8,
-        evidence=[Evidence("yes", "s", 0.5, weight=0.5)],
+        evidence=[Evidence("yes", "weak", 0.6, independent=True, weight=0.5)],
     )
-    assert low_prior.analyze()["confidence"] < high_prior.analyze()["confidence"]
+    rec_low = IntelligenceRecord(
+        question="prior test",
+        prior_belief=0.2,
+        evidence=[Evidence("yes", "weak", 0.6, independent=True, weight=0.5)],
+    )
+    assert rec_high.analyze()["confidence"] > rec_low.analyze()["confidence"]
 
 
 def test_strong_evidence_dominates_prior():
     """Strong evidence should dominate even an opposing prior."""
     rec = IntelligenceRecord(
-        question="q",
+        question="strong vs prior",
         prior_belief=0.1,
         evidence=[
-            Evidence("yes", "a", 0.95, independent=True, weight=5.0),
-            Evidence("yes", "b", 0.95, independent=True, weight=5.0),
+            Evidence("yes", "s1", 0.95, independent=True),
+            Evidence("yes", "s2", 0.94, independent=True),
+            Evidence("yes", "s3", 0.93, independent=True),
         ],
     )
     r = rec.analyze()
@@ -548,3 +549,28 @@ def test_beta_update_does_not_double_count_reliability():
     mean = r["top_claim"]["posterior_mean"]
     assert abs(mean - 0.6) < 1e-6, f"expected ~0.6, got {mean}"
     assert r["confidence"] == mean
+
+
+def test_report_to_markdown_contains_key_fields():
+    """Ensure markdown summary includes core decision fields."""
+    rec = IntelligenceRecord(
+        question="Markdown check?",
+        evidence=[Evidence("yes", "md-src", 0.91, independent=True)],
+    )
+    report = rec.analyze()
+    md = report_to_markdown(report)
+    assert "# MFR Analysis Report" in md
+    assert "**Status:**" in md
+    assert "**Recommended Action:**" in md
+    assert "## Top Claim" in md
+    assert "yes" in md
+    assert report["fingerprint"][:8] in md
+
+
+def test_cli_demo_markdown_runs(capsys):
+    """CLI --demo --markdown produces markdown, not JSON."""
+    rc = main(["--demo", "--markdown"])
+    assert rc == 0
+    captured = capsys.readouterr()
+    assert "# MFR Analysis Report" in captured.out
+    assert "```" not in captured.out or "status" not in captured.out[:50]  # not pure JSON
