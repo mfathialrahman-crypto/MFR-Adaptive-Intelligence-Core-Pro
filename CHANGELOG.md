@@ -1,3 +1,15 @@
+## 2.2.25+pro — 2026-12-18 (cycle)
+
+### Improved
+- Expanded test suite with coverage for `report_to_markdown`, `validate_analysis_report` edge cases, and CLI paths (`--version`, `--demo --markdown --validate`, file input, missing file, empty/invalid stdin).
+- Coverage raised from 93% to 99% on `mfr_core_pro.py` (52 tests). Remaining uncovered lines are the standard `if __name__ == "__main__"` guard.
+- Version aligned to 2.2.25+pro across version.py, module docstring, pyproject.toml, and README.
+
+### Verified
+- Local: 52/52 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1. Existing analysis, decision layer, and public contract unchanged. Additive test-only improvement.
+- Stability preserved.
+
 ## 2.2.24+pro — 2026-12-18 (cycle)
 
 ### Fixed
