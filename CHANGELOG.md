@@ -1,3 +1,14 @@
+## 2.2.26+pro — 2026-12-18 (cycle)
+
+### Improved
+- Added regression tests for markdown report generation and CLI `--demo --markdown` path.
+- Coverage raised to 98% on mfr_core_pro.py (from 93%).
+- Version aligned to 2.2.26+pro.
+
+### Verified
+- Local: 46/46 pytest passed, 98% coverage, mypy --strict clean.
+- No P0/P1. Existing paths remain stable. Public contract unchanged (additive tests only).
+
 ## 2.2.25+pro — 2026-12-18 (cycle)
 
 ### Improved
