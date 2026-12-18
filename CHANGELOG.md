@@ -4,10 +4,12 @@
 - Raised test coverage of markdown report generation and CLI markdown paths from 93% to 99%.
 - Added regression tests ensuring prior_belief, top claim, ranked actions, and empty-evidence cases appear correctly in markdown.
 - CLI `--demo --markdown` and file-based `--markdown` now have explicit coverage.
+- Covered remaining validation edge: invalid stability value is rejected by `validate_analysis_report`.
+- Covered remaining CLI edge: non-TTY empty/whitespace stdin exits 1 with clear error (no hang).
 - No functional changes to decision logic or public JSON contract.
 
 ### Verified
-- Local: 48/48 pytest passed, 99% coverage on mfr_core_pro.py.
+- Local: 50/50 pytest passed, 99% coverage on mfr_core_pro.py (only `__main__` guard remains uncovered by design).
 - No P0/P1. Stability preserved.
 
 ## 2.2.25+pro — 2026-12-18 (cycle)
