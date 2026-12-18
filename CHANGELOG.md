@@ -1,3 +1,14 @@
+## 2.2.25+pro — 2026-12-18 (cycle)
+
+### Improved
+- Markdown reports now include the prior_belief value used for the analysis (additive transparency for audit trails). Does not change JSON contract or decision logic.
+- Version aligned to 2.2.25+pro.
+
+### Verified
+- Local: 45/45 pytest passed, mypy --strict clean.
+- Regression test added for prior_belief appearance in markdown output.
+- No P0/P1. Existing paths remain stable. Public contract unchanged (additive only).
+
 ## 2.2.24+pro — 2026-12-18 (cycle)
 
 ### Fixed
