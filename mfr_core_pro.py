@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.25+pro
+MFR Adaptive Intelligence Core Pro v2.2.26+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -238,7 +238,7 @@ class IntelligenceRecord:
         expected_utility = max(0.0, min(1.0, decision_confidence * (1.0 - adjusted_risk * 0.3)))
         risk_adjusted_confidence = max(0.0, min(1.0, decision_confidence * (1.0 - 0.2 * adjusted_risk)))
 
-        ranked_actions = []
+        ranked_actions: List[Dict[str, Any]] = []
         if status == "PROVISIONAL_FINDING" and stability == "stable":
             ranked_actions.append({"action": "Proceed with monitoring", "utility": expected_utility, "risk": risk})
             ranked_actions.append({"action": "Continue monitoring", "utility": expected_utility * 0.9, "risk": risk * 0.8})

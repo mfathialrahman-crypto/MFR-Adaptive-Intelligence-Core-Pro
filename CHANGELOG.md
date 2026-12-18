@@ -1,3 +1,13 @@
+## 2.2.26+pro — 2026-12-18 (cycle)
+
+### Fixed
+- Strict mypy type error on ranked_actions sort key (Dict values inferred as object). Annotated ranked_actions as List[Dict[str, Any]]. CI type-check job now passes.
+- Version aligned to 2.2.26+pro.
+
+### Verified
+- Local: 44/44 pytest passed, 93% coverage, mypy --strict clean.
+- No P0/P1. Existing behavior unchanged. Public contract preserved.
+
 ## 2.2.25+pro — 2026-12-18 (cycle)
 
 ### Improved
