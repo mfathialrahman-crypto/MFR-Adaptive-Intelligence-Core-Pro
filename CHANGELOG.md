@@ -1,3 +1,15 @@
+## 2.2.26+pro — 2026-12-18 (cycle)
+
+### Improved
+- Raised test coverage of markdown report generation and CLI markdown paths from 93% to 99%.
+- Added regression tests ensuring prior_belief, top claim, ranked actions, and empty-evidence cases appear correctly in markdown.
+- CLI `--demo --markdown` and file-based `--markdown` now have explicit coverage.
+- No functional changes to decision logic or public JSON contract.
+
+### Verified
+- Local: 48/48 pytest passed, 99% coverage on mfr_core_pro.py.
+- No P0/P1. Stability preserved.
+
 ## 2.2.25+pro — 2026-12-18 (cycle)
 
 ### Improved

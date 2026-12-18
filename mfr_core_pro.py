@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.25+pro
+MFR Adaptive Intelligence Core Pro v2.2.26+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -20,7 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from hashlib import sha256
-from typing import Any, List, Dict, TypedDict, Optional, Tuple
+from typing import Any, List, Dict, TypedDict, Optional, Tuple, cast
 import json
 import math
 import uuid
@@ -246,7 +246,7 @@ class IntelligenceRecord:
             ranked_actions.append({"action": "Resolve conflict with additional independent evidence", "utility": 0.4, "risk": 0.6})
         else:
             ranked_actions.append({"action": "Collect more evidence", "utility": 0.2, "risk": 0.8})
-        ranked_actions.sort(key=lambda a: float(a.get("utility", 0.0)), reverse=True)
+        ranked_actions.sort(key=lambda a: float(cast(float, a.get("utility", 0.0))), reverse=True)
         recommended_action = ranked_actions[0]["action"] if ranked_actions else None
 
         suggestions = []

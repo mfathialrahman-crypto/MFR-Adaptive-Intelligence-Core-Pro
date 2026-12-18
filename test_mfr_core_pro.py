@@ -548,3 +548,60 @@ def test_beta_update_does_not_double_count_reliability():
     mean = r["top_claim"]["posterior_mean"]
     assert abs(mean - 0.6) < 1e-6, f"expected ~0.6, got {mean}"
     assert r["confidence"] == mean
+
+
+def test_report_to_markdown_includes_prior_and_top_claim():
+    """Coverage: markdown summary includes prior_belief and top claim details."""
+    rec = IntelligenceRecord(
+        question="Markdown test",
+        prior_belief=0.65,
+        evidence=[
+            Evidence("supported", "src1", 0.92, independent=True),
+            Evidence("supported", "src2", 0.88, independent=True),
+        ],
+    )
+    r = rec.analyze()
+    md = report_to_markdown(r)
+    assert "# MFR Analysis Report" in md
+    assert "**Prior Belief:** 0.650" in md
+    assert "supported" in md
+    assert "Posterior Mean:" in md
+    assert "CI Width:" in md
+    assert "Ranked Actions" in md
+    assert r["fingerprint"] in md
+
+
+def test_report_to_markdown_empty_evidence_and_no_top():
+    """Coverage: markdown handles missing top_claim gracefully."""
+    rec = IntelligenceRecord(question="No evidence", evidence=[])
+    r = rec.analyze()
+    md = report_to_markdown(r)
+    assert "**Prior Belief:**" in md
+    assert "- None" in md  # no top claim
+    assert "Collect more evidence" in md
+
+
+def test_cli_markdown_demo(capsys):
+    """CLI --demo --markdown produces markdown not JSON."""
+    rc = main(["--demo", "--markdown"])
+    assert rc == 0
+    captured = capsys.readouterr()
+    assert "# MFR Analysis Report" in captured.out
+    assert "Prior Belief" in captured.out
+    assert not captured.out.strip().startswith("{")
+
+
+def test_cli_markdown_from_file(tmp_path, capsys):
+    """CLI with JSON file and --markdown."""
+    rec_data = {
+        "question": "File markdown?",
+        "prior_belief": 0.4,
+        "evidence": [{"claim": "yes", "source": "file", "reliability": 0.85, "independent": True}],
+    }
+    pth = tmp_path / "rec.json"
+    pth.write_text(json.dumps(rec_data), encoding="utf-8")
+    rc = main([str(pth), "--markdown"])
+    assert rc == 0
+    captured = capsys.readouterr()
+    assert "# MFR Analysis Report" in captured.out
+    assert "Prior Belief" in captured.out
