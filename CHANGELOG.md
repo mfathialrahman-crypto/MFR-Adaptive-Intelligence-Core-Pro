@@ -2,7 +2,12 @@
 
 ### Improved
 - Markdown reports now include the prior_belief value used for the analysis (additive transparency for audit trails). Does not change JSON contract or decision logic.
-- Version aligned to 2.2.26+pro.
+- Version aligned to 2.2.26+pro across version.py, pyproject.toml, and README badge.
+- Added `effective_independent_weight` to evidence_summary for better transparency on independent evidence strength.
+- Fixed strict mypy type annotation on ranked_actions sorting.
+
+### Fixed
+- Restored single source of truth: pyproject.toml version now matches version.py (was lagging at 2.2.25+pro).
 
 ### Verified
 - Local: 45/45 pytest passed, mypy --strict clean.
@@ -40,9 +45,3 @@
 - Local: 46/46 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
 - Regression test added for prior influence and shrinkage under strong evidence.
 - No P0/P1. Existing high-evidence paths remain stable.
-
-## 2.2.26+pro (2026-12-18)
-
-- Added `effective_independent_weight` to evidence_summary for better transparency on independent evidence strength.
-- Fixed strict mypy type annotation on ranked_actions sorting.
-- Improved report completeness without changing core Bayesian logic.
