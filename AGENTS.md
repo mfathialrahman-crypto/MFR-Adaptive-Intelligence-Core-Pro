@@ -345,4 +345,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-*Last reviewed and confirmed: 2026-12-18 05:20 +04. Cycle: fixed double-counting of reliability in Bayesian Beta update (v2.2.24+pro). Local: 47/47 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean. Regression test for exact posterior added. No P0/P1. Stability preserved. Files updated and saved on main.*
+*Last reviewed and confirmed: 2026-12-18 07:20 +04. Cycle: expanded CLI and report coverage to 99% (v2.2.25+pro). Local: 52/52 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean. No P0/P1. Stability preserved. Files updated and saved on main.*
