@@ -1,3 +1,14 @@
+## 2.2.24+pro — 2026-12-18 (cycle)
+
+### Fixed
+- Bayesian Beta update no longer double-counts evidence reliability. Previously `effective_weight` already multiplied by reliability, then alpha/beta added `effective_weight * reliability` again. Now uses a single conjugate update: evidence weight (with independence penalty) contributes success/failure mass proportional to reliability. Weak evidence is influenced correctly; strong evidence still dominates.
+- Version aligned to 2.2.24+pro.
+
+### Verified
+- Local: 47/47 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- Regression test added for exact posterior mean under single-evidence case (0.6 expected).
+- No P0/P1. Existing high-evidence paths remain stable. Public contract unchanged (additive only).
+
 ## 2.2.23+pro — 2026-12-17 (cycle)
 
 ### Improved
