@@ -502,22 +502,24 @@ def test_validate_iso8601_empty_and_whitespace():
         _validate_iso8601("   ")
 
 
-def test_prior_belief_influences_weak_evidence():
-    """Weak evidence should be pulled toward the stated prior."""
+def test_beta_update_uses_prior_belief():
+    """Prior belief must seed the Beta distribution."""
     low_prior = IntelligenceRecord(
         question="q",
         prior_belief=0.2,
-        evidence=[Evidence("yes", "s", 0.5, weight=0.5)],
+        evidence=[Evidence("yes", "s", 0.6, independent=True, weight=1.0)],
     )
     high_prior = IntelligenceRecord(
         question="q",
         prior_belief=0.8,
-        evidence=[Evidence("yes", "s", 0.5, weight=0.5)],
+        evidence=[Evidence("yes", "s", 0.6, independent=True, weight=1.0)],
     )
-    assert low_prior.analyze()["confidence"] < high_prior.analyze()["confidence"]
+    r_low = low_prior.analyze()
+    r_high = high_prior.analyze()
+    assert r_low["confidence"] < r_high["confidence"]
 
 
-def test_strong_evidence_dominates_prior():
+def test_strong_evidence_dominates_opposing_prior():
     """Strong evidence should dominate even an opposing prior."""
     rec = IntelligenceRecord(
         question="q",
@@ -548,3 +550,115 @@ def test_beta_update_does_not_double_count_reliability():
     mean = r["top_claim"]["posterior_mean"]
     assert abs(mean - 0.6) < 1e-6, f"expected ~0.6, got {mean}"
     assert r["confidence"] == mean
+
+
+def test_report_to_markdown_with_top_claim():
+    rec = IntelligenceRecord(
+        question="markdown test",
+        evidence=[Evidence("yes", "src", 0.9, independent=True)],
+    )
+    report = rec.analyze()
+    md = report_to_markdown(report)
+    assert "# MFR Analysis Report" in md
+    assert "markdown test" in md
+    assert "yes" in md
+    assert "Posterior Mean" in md
+    assert "Fingerprint" in md
+
+
+def test_report_to_markdown_no_top_claim():
+    rec = IntelligenceRecord(question="empty", evidence=[])
+    report = rec.analyze()
+    md = report_to_markdown(report)
+    assert "- None" in md
+    assert "INSUFFICIENT_EVIDENCE" in md
+
+
+def test_validate_analysis_report_missing_and_invalid():
+    from mfr_core_pro import validate_analysis_report
+    good = IntelligenceRecord(question="q", evidence=[Evidence("c", "s", 0.5)]).analyze()
+    assert validate_analysis_report(good) == []
+    bad = dict(good)
+    del bad["version"]
+    bad["status"] = "INVALID"
+    bad["stability"] = "weird"
+    bad["recommended_action"] = 123
+    errs = validate_analysis_report(bad)
+    assert any("missing required field: version" in e for e in errs)
+    assert any("invalid status" in e for e in errs)
+    assert any("invalid stability" in e for e in errs)
+    assert any("recommended_action must be a string or null" in e for e in errs)
+
+
+def test_cli_version():
+    from mfr_core_pro import main
+    import io
+    from contextlib import redirect_stdout
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        rc = main(["--version"])
+    assert rc == 0
+    assert VERSION in buf.getvalue()
+
+
+def test_cli_demo_markdown_validate():
+    from mfr_core_pro import main
+    import io
+    from contextlib import redirect_stdout
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        rc = main(["--demo", "--markdown", "--validate"])
+    assert rc == 0
+    out = buf.getvalue()
+    assert "MFR Analysis Report" in out
+    assert "Is the public core reliable?" in out
+
+
+def test_cli_json_file(tmp_path):
+    from mfr_core_pro import main
+    import io
+    from contextlib import redirect_stdout
+    p = tmp_path / "rec.json"
+    p.write_text('{"question": "file test", "evidence": [{"claim": "ok", "source": "t", "reliability": 0.8}]}')
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        rc = main([str(p), "--validate"])
+    assert rc == 0
+    assert "file test" in buf.getvalue()
+
+
+def test_cli_missing_file():
+    from mfr_core_pro import main
+    import io
+    from contextlib import redirect_stderr
+    err = io.StringIO()
+    with redirect_stderr(err):
+        rc = main(["/nonexistent/file.json"])
+    assert rc == 1
+    assert "Error reading file" in err.getvalue()
+
+
+def test_cli_stdin_empty(monkeypatch):
+    from mfr_core_pro import main
+    import io
+    from contextlib import redirect_stderr
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False)
+    monkeypatch.setattr("sys.stdin", io.StringIO(""))
+    err = io.StringIO()
+    with redirect_stderr(err):
+        rc = main([])
+    assert rc == 1
+    assert "no JSON input" in err.getvalue()
+
+
+def test_cli_stdin_invalid_json(monkeypatch):
+    from mfr_core_pro import main
+    import io
+    from contextlib import redirect_stderr
+    monkeypatch.setattr("sys.stdin.isatty", lambda: False)
+    monkeypatch.setattr("sys.stdin", io.StringIO("not json"))
+    err = io.StringIO()
+    with redirect_stderr(err):
+        rc = main([])
+    assert rc == 1
+    assert "Error:" in err.getvalue()
