@@ -464,7 +464,7 @@ def test_evidence_summary_present():
     assert s["dependent"] == 1
     # zero evidence path
     r0 = IntelligenceRecord(question="none").analyze()
-    assert r0["evidence_summary"] == {"total": 0, "independent": 0, "dependent": 0}
+    assert r0["evidence_summary"] == {"total": 0, "independent": 0, "dependent": 0, "effective_independent_weight": 0.0}
 
 
 def test_validate_recommended_action_type():

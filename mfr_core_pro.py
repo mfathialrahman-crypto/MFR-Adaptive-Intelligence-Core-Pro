@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.25+pro
+MFR Adaptive Intelligence Core Pro v2.2.26+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -184,7 +184,7 @@ class IntelligenceRecord:
                 risk_adjusted_confidence=0.0,
                 ranked_actions=[{"action": "Collect more evidence", "utility": 0.0, "risk": 1.0}],
                 recommended_action="Collect more evidence",
-                evidence_summary={"total": 0, "independent": 0, "dependent": 0},
+                evidence_summary={"total": 0, "independent": 0, "dependent": 0, "effective_independent_weight": 0.0},
                 analyzed_at=now,
             )
             return report
@@ -238,7 +238,7 @@ class IntelligenceRecord:
         expected_utility = max(0.0, min(1.0, decision_confidence * (1.0 - adjusted_risk * 0.3)))
         risk_adjusted_confidence = max(0.0, min(1.0, decision_confidence * (1.0 - 0.2 * adjusted_risk)))
 
-        ranked_actions = []
+        ranked_actions: List[Dict[str, Any]] = []
         if status == "PROVISIONAL_FINDING" and stability == "stable":
             ranked_actions.append({"action": "Proceed with monitoring", "utility": expected_utility, "risk": risk})
             ranked_actions.append({"action": "Continue monitoring", "utility": expected_utility * 0.9, "risk": risk * 0.8})
@@ -275,6 +275,7 @@ class IntelligenceRecord:
                 "total": len(self.evidence),
                 "independent": independent_count,
                 "dependent": dependent_count,
+                "effective_independent_weight": round(sum(s["indep_weight"] for s in claim_stats.values()), 4),
             },
             analyzed_at=now,
         )
@@ -307,7 +308,7 @@ class IntelligenceRecord:
             "risk_adjusted_confidence": kwargs.get("risk_adjusted_confidence", 0.0),
             "ranked_actions": kwargs.get("ranked_actions", []),
             "recommended_action": kwargs.get("recommended_action"),
-            "evidence_summary": kwargs.get("evidence_summary", {"total": 0, "independent": 0, "dependent": 0}),
+            "evidence_summary": kwargs.get("evidence_summary", {"total": 0, "independent": 0, "dependent": 0, "effective_independent_weight": 0.0}),
         }
         return report
 
@@ -342,6 +343,7 @@ def report_to_markdown(report: Dict[str, Any]) -> str:
         f"- Total: {report.get('evidence_summary', {}).get('total', 0)}",
         f"- Independent: {report.get('evidence_summary', {}).get('independent', 0)}",
         f"- Dependent: {report.get('evidence_summary', {}).get('dependent', 0)}",
+        f"- Effective Independent Weight: {report.get('evidence_summary', {}).get('effective_independent_weight', 0):.2f}",
         "",
         "## Top Claim",
     ]
