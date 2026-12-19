@@ -548,3 +548,39 @@ def test_beta_update_does_not_double_count_reliability():
     mean = r["top_claim"]["posterior_mean"]
     assert abs(mean - 0.6) < 1e-6, f"expected ~0.6, got {mean}"
     assert r["confidence"] == mean
+
+
+def test_report_to_markdown_contains_key_sections():
+    rec = IntelligenceRecord(
+        question="Markdown check?",
+        evidence=[Evidence("yes", "test", 0.9, independent=True)],
+    )
+    report = rec.analyze()
+    md = report_to_markdown(report)
+    assert "# MFR Analysis Report" in md
+    assert "**Status:**" in md
+    assert "## Top Claim" in md
+    assert "## Ranked Actions" in md
+    assert "Fingerprint" in md
+    assert str(report["confidence"])[:4] in md or f"{report['confidence']:.3f}" in md
+
+
+def test_cli_demo_markdown_and_validate(capsys):
+    rc = main(["--demo", "--markdown", "--validate"])
+    assert rc == 0
+    captured = capsys.readouterr()
+    assert "# MFR Analysis Report" in captured.out
+    assert "VALIDATION" not in captured.err
+
+
+def test_validate_invalid_status_and_action():
+    bad = {
+        "version": "x", "record_id": "1", "status": "BAD_STATUS", "question": "q",
+        "confidence": 0.5, "decision_confidence": 0.5, "stability": "stable",
+        "suggestions": [], "audit_trail": [], "created_at": "t", "analyzed_at": "t",
+        "fingerprint": "f", "expected_utility": 0.0, "risk_adjusted_confidence": 0.0,
+        "ranked_actions": [], "recommended_action": 123, "evidence_summary": {},
+    }
+    v = validate_analysis_report(bad)
+    assert any("invalid status" in x for x in v)
+    assert any("recommended_action must be a string" in x for x in v)
