@@ -1,3 +1,13 @@
+## 2.2.27+pro — 2026-12-19 (cycle)
+
+### Improved
+- Expanded CLI and markdown path test coverage (error cases: missing file, empty stdin, markdown without top_claim). Coverage on mfr_core_pro.py raised from 93% to 98%.
+- Version aligned to 2.2.27+pro.
+
+### Verified
+- Local: 46/46 pytest passed, 98% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1. Existing paths remain stable. Public contract unchanged (test-only + version alignment).
+
 ## 2.2.26+pro — 2026-12-18 (cycle)
 
 ### Improved
