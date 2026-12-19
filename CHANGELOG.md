@@ -1,3 +1,14 @@
+## 2.2.28+pro — 2026-12-19 (cycle)
+
+### Improved
+- Added regression tests for markdown report with missing top claim, invalid report validation paths, and CLI FileNotFound handling.
+- Strengthens edge-case reliability of the public decision layer without changing contracts or decision logic.
+- Version aligned to 2.2.28+pro.
+
+### Verified
+- Local: 51/51 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- Existing paths remain stable. Public contract unchanged (additive tests only).
+
 ## 2.2.27+pro — 2026-12-19 (cycle)
 
 ### Improved
