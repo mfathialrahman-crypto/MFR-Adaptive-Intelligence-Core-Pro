@@ -584,3 +584,28 @@ def test_validate_invalid_status_and_action():
     v = validate_analysis_report(bad)
     assert any("invalid status" in x for x in v)
     assert any("recommended_action must be a string" in x for x in v)
+
+
+def test_fingerprint_includes_prior_belief():
+    """Different priors must produce different fingerprints even with identical evidence and resulting confidence path."""
+    from mfr_core_pro import IntelligenceRecord, Evidence, fingerprint
+    rec_a = IntelligenceRecord(
+        question="Does prior affect fingerprint?",
+        evidence=[Evidence("yes", "test", 0.8, independent=True)],
+        prior_belief=0.3,
+    )
+    rec_b = IntelligenceRecord(
+        question="Does prior affect fingerprint?",
+        evidence=[Evidence("yes", "test", 0.8, independent=True)],
+        prior_belief=0.7,
+    )
+    ra = rec_a.analyze()
+    rb = rec_b.analyze()
+    assert ra["fingerprint"] != rb["fingerprint"]
+    # Direct call also differs
+    fa = fingerprint("q", ["c"], 0.5, prior_belief=0.2)
+    fb = fingerprint("q", ["c"], 0.5, prior_belief=0.8)
+    assert fa != fb
+    # Same prior matches
+    fc = fingerprint("q", ["c"], 0.5, prior_belief=0.2)
+    assert fa == fc

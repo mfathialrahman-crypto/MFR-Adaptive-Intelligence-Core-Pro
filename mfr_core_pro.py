@@ -283,7 +283,7 @@ class IntelligenceRecord:
 
     def _base_report(self, **kwargs: Any) -> Dict[str, Any]:
         claims_for_fp = sorted({e.claim for e in self.evidence})
-        fp = fingerprint(self.question, claims_for_fp, kwargs.get("confidence", 0.0))
+        fp = fingerprint(self.question, claims_for_fp, kwargs.get("confidence", 0.0), self.prior_belief)
         report: Dict[str, Any] = {
             "version": VERSION,
             "record_id": self.record_id,
@@ -313,11 +313,12 @@ class IntelligenceRecord:
         return report
 
 
-def fingerprint(question: str, claims: List[str], confidence: float) -> str:
+def fingerprint(question: str, claims: List[str], confidence: float, prior_belief: float = 0.5) -> str:
     payload = json.dumps({
         "q": question,
         "claims": sorted(claims),
         "c": round(confidence, 6),
+        "prior": round(prior_belief, 6),
         "v": VERSION,
     }, sort_keys=True, separators=(",", ":"))
     return sha256(payload.encode("utf-8")).hexdigest()

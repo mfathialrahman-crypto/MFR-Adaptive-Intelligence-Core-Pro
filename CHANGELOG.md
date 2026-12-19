@@ -1,3 +1,13 @@
+## 2.2.27+pro — 2026-12-19 (cycle)
+
+### Improved
+- Fingerprint now includes `prior_belief` (rounded to 6 decimals). Two analyses that differ only in prior produce distinct fingerprints, strengthening replayable audit trails. Additive; does not change decision logic or required report fields.
+- Version aligned to 2.2.27+pro.
+
+### Verified
+- Local: 48/48 pytest passed after adding regression test, mypy --strict clean.
+- Existing paths remain stable. Public contract unchanged (fingerprint is opaque).
+
 ## 2.2.26+pro — 2026-12-18 (cycle)
 
 ### Improved

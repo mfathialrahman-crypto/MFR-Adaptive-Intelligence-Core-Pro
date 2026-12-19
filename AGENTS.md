@@ -279,5 +279,5 @@ Continuously raise the engineering quality of this repository.
 
 ---
 
-**Last reviewed:** 2026-12-19 07:30 +04  
-**Cycle:** Local verification + coverage improvement. 47/47 pytest passed, 98% coverage (report_to_markdown + CLI markdown/validate paths covered), mypy --strict clean. Public Core Pro at v2.2.26+pro. No open P0/P1. Stability preserved. Continuous improvement active.
+**Last reviewed:** 2026-12-19 08:30 +04  
+**Cycle:** Fingerprint strengthened to include prior_belief for stronger replayable traces. Local: 48/48 pytest passed, 98% coverage, mypy --strict clean. Public Core Pro at v2.2.27+pro. No open P0/P1. Stability preserved. Continuous improvement active.
