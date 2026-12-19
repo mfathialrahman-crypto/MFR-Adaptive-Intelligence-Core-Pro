@@ -1,56 +1,41 @@
 # MFR Adaptive Intelligence Core Pro
 
-[![Tests](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/workflows/run-demo.yml/badge.svg)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/workflows/run-demo.yml)
-[![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)](https://www.python.org/)
+[![Version](https://img.shields.io/badge/version-2.2.27%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/blob/main/version.py)
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-2.2.26%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/blob/main/version.py)
+[![Tests](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/workflows/run-demo.yml/badge.svg)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/workflows/run-demo.yml)
 
-**Evidence → Bayesian Reasoning → Verification → Self-Improvement**
+**Current version:** `2.2.27+pro` (see `version.py`)
 
-Transparent adaptive intelligence core of the FathiMind ecosystem.  
-Zero-dependency public MIT package. Deterministic, auditable, and evidence-first.
+Transparent, zero-dependency public MIT package that implements the evidence → Bayesian reasoning → verification → self-improvement → production decision layer of the FathiMind ecosystem.
 
-**Current version:** `2.2.26+pro` (see `version.py`)
-
-## Architecture (public decision layer)
-
-```mermaid
-flowchart LR
-    A[Evidence items<br/>claim + reliability + independence] --> B[Beta posterior<br/>per claim]
-    B --> C[Top claim + CI]
-    C --> D[Stability + status]
-    D --> E[Decision layer<br/>EU · risk-adjusted · ranked actions]
-    E --> F[Audit trail + fingerprint]
-```
-
-Layers stay separate: this core measures and verifies evidence; it does not invent facts.
-
-## Doctrine
-
-- No strong recommendation at low confidence.
-- Every decision is a replayable trace (fingerprint + full audit trail).
-- Public surface is accurate, tested, and competitive. No performance or security claims beyond what the tests demonstrate.
-
-## Install
+## Quick start
 
 ```bash
-pip install -e ".[dev]"
-```
-
-## CLI
-
-```bash
+pip install -e .
 mfr-core --version
-mfr-core --help
 mfr-core --demo
-mfr-core --demo --markdown
-python mfr_core_pro.py
+mfr-core sample_record.json
 ```
+
+## Architecture
+
+```
+Evidence → Beta prior update (independence penalty) → Confidence + CI → Stability label → Expected Utility / Risk-Adjusted Confidence → Ranked Actions → Fingerprinted report
+```
+
+## Public contract
+
+- Output schema: `schemas/analysis.schema.json`
+- Required fields always present (additive fields allowed)
+- Deterministic fingerprint over question + claims + confidence + version
+- Strict input validation (size, types, ISO timestamps)
 
 ## Development
 
 ```bash
-python -m pytest test_mfr_core_pro.py -v --cov=mfr_core_pro --cov-fail-under=85
+pip install -e ".[dev]"
+pytest --cov=mfr_core_pro --cov-fail-under=85
 mypy --strict mfr_core_pro.py version.py
 ```
 
