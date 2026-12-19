@@ -1,1 +1,39 @@
-PLACEHOLDER
+## 2.2.27+pro — 2026-12-19 (cycle, continued)
+
+### Fixed
+- mypy --strict: ranked_actions typed as List[Dict[str, Any]], utility cast to float, action access via str()/get(). Unblocks CI type-check job. No logic change.
+
+### Verified
+- Local: 48/48 pytest passed, mypy --strict clean.
+- Public contract unchanged.
+
+## 2.2.27+pro — 2026-12-19 (cycle)
+
+### Improved
+- Fingerprint now includes `prior_belief` (rounded to 6 decimals). Two analyses that differ only in prior produce distinct fingerprints, strengthening replayable audit trails. Additive; does not change decision logic or required report fields.
+- Version aligned to 2.2.27+pro.
+
+### Verified
+- Local: 48/48 pytest passed after adding regression test, mypy --strict clean.
+- Existing paths remain stable. Public contract unchanged (fingerprint is opaque).
+
+## 2.2.26+pro — 2026-12-18 (cycle)
+
+### Improved
+- Markdown reports now include the prior_belief value used for the analysis (additive transparency for audit trails). Does not change JSON contract or decision logic.
+- Version aligned to 2.2.26+pro.
+
+### Verified
+- Local: 45/45 pytest passed, mypy --strict clean.
+- Regression test added for prior_belief appearance in markdown output.
+- No P0/P1. Existing paths remain stable. Public contract unchanged (additive only).
+
+## 2.2.24+pro — 2026-12-18 (cycle)
+
+### Fixed
+- Bayesian Beta update no longer double-counts evidence reliability. Previously `effective_weight` already multiplied by reliability, then alpha/beta added `effective_weight * reliability` again. Now uses a single conjugate update: evidence weight (with independence penalty) contributes success/failure mass proportional to reliability. Weak evidence is influenced correctly; strong evidence still dominates.
+- Version aligned to 2.2.24+pro.
+
+### Verified
+- Local: 47/47 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
+- Regression test added for exact posterior mean under single-evidence case (0.6 expected).
