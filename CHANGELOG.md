@@ -1,3 +1,14 @@
+## 2.2.27+pro — 2026-12-19 (verified P0 restore)
+
+### Fixed
+- Restored complete functional `mfr_core_pro.py` after it was reduced to a non-functional placeholder on main.
+- Aligned implementation to current contract: actual prior_belief in Beta prior, single conjugate update (no reliability double-count), prior_belief included in fingerprint and report, effective_independent_weight in evidence_summary, prior_belief in Markdown output.
+
+### Verified
+- Local: 48/48 pytest passed, 98% coverage on mfr_core_pro.py, mypy --strict clean.
+- CLI paths (`--version`, `--demo`, `--markdown`, file input) succeed.
+- Public contract preserved.
+
 ## 2.2.27+pro — 2026-12-19 (P0 restore)
 
 ### Fixed
