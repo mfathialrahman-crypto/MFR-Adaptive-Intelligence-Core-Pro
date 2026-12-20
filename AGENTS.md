@@ -279,4 +279,4 @@ Be honest about limitations.
 Continuously raise the engineering quality of this repository.
 
 ---
-Last verified cycle (2026-12-20 16:25 +04): Core Pro v2.2.27+pro. Independent verification on fresh clone: 52/52 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean. Public contract and version intact. No open P0/P1. Stability preserved. Continuous improvement active.
+Last verified cycle (2026-12-20 23:16 +04): Core Pro v2.2.27+pro. Independent verification on fresh clone: 52/52 pytest passed, 99% coverage on mfr_core_pro.py (1 miss on __main__), mypy --strict clean. Public contract and version intact. No open P0/P1. Stability preserved. Continuous improvement active.
