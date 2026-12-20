@@ -59,3 +59,14 @@
 ### Verified
 - Local: 47/47 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean.
 - Regression test added for exact posterior mean under single-evidence case (0.6 expected).
+
+## 2.2.27+pro — 2026-12-20 (cycle, edge coverage)
+
+### Improved
+- Added regression tests for markdown edge paths (missing top_claim), invalid stability validation, empty stdin CLI, markdown-on-file CLI, and FileNotFoundError path.
+- Coverage on mfr_core_pro.py raised from 98% to 99% (only the standard `if __name__` guard remains uncovered).
+- No logic, contract, or public API changes.
+
+### Verified
+- Local: 52/52 pytest passed, 99% coverage, mypy --strict clean.
+- Existing decision paths and fingerprints unchanged.

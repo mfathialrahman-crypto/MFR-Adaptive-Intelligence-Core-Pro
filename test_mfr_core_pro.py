@@ -1,4 +1,5 @@
 """Core regression tests for MFR Adaptive Intelligence Core Pro."""
+import sys
 from mfr_core_pro import MAX_CLAIM_LENGTH, MAX_SOURCE_LENGTH, MAX_QUESTION_LENGTH, MAX_EVIDENCE_ITEMS, MAX_ALTERNATIVES, MAX_ALTERNATIVE_LENGTH, MAX_JSON_BYTES
 import json
 import math
@@ -609,3 +610,78 @@ def test_fingerprint_includes_prior_belief():
     # Same prior matches
     fc = fingerprint("q", ["c"], 0.5, prior_belief=0.2)
     assert fa == fc
+
+
+def test_report_to_markdown_missing_top_claim():
+    """Cover edge path when top_claim is absent or not a dict."""
+    from mfr_core_pro import report_to_markdown
+    report = {
+        "version": "x", "record_id": "1", "status": "INSUFFICIENT_EVIDENCE",
+        "question": "q", "confidence": 0.1, "decision_confidence": 0.3,
+        "stability": "unstable", "suggestions": [], "audit_trail": [],
+        "created_at": "t", "analyzed_at": "t", "fingerprint": "f",
+        "expected_utility": 0.0, "risk_adjusted_confidence": 0.0,
+        "ranked_actions": [], "recommended_action": None,
+        "evidence_summary": {"total": 0, "independent": 0, "dependent": 0},
+        # top_claim intentionally missing / non-dict
+        "top_claim": None,
+    }
+    md = report_to_markdown(report)
+    assert "- None" in md
+    assert "## Top Claim" in md
+
+
+def test_validate_invalid_stability():
+    bad = {
+        "version": "x", "record_id": "1", "status": "PROVISIONAL_FINDING",
+        "question": "q", "confidence": 0.5, "decision_confidence": 0.5,
+        "stability": "INVALID_STAB", "suggestions": [], "audit_trail": [],
+        "created_at": "t", "analyzed_at": "t", "fingerprint": "f",
+        "expected_utility": 0.0, "risk_adjusted_confidence": 0.0,
+        "ranked_actions": [], "recommended_action": None, "evidence_summary": {},
+    }
+    v = validate_analysis_report(bad)
+    assert any("invalid stability" in x for x in v)
+
+
+def test_cli_empty_stdin(monkeypatch, capsys):
+    """Cover empty stdin path (lines ~452-453)."""
+    monkeypatch.setattr(sys, "stdin", type("S", (), {"isatty": lambda self: False, "read": lambda self: ""})())
+    rc = main([])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "no JSON input provided" in captured.err
+
+
+def test_cli_markdown_on_file(tmp_path, capsys):
+    """Cover markdown output path for file input (line ~463)."""
+    p = tmp_path / "rec.json"
+    rec = IntelligenceRecord(
+        question="file markdown?",
+        evidence=[Evidence("yes", "test", 0.85, independent=True)],
+    )
+    p.write_text(json.dumps(rec.to_dict() if hasattr(rec, "to_dict") else {
+        "question": rec.question,
+        "evidence": [{"claim": e.claim, "source": e.source, "reliability": e.reliability, "independent": e.independent, "weight": e.weight} for e in rec.evidence],
+        "prior_belief": rec.prior_belief,
+    }), encoding="utf-8")
+    # Use from_json path via analyze_json or direct file
+    # Simpler: write minimal valid JSON
+    minimal = {
+        "question": "file markdown?",
+        "evidence": [{"claim": "yes", "source": "test", "reliability": 0.85, "independent": True, "weight": 1.0}],
+        "prior_belief": 0.5,
+    }
+    p.write_text(json.dumps(minimal), encoding="utf-8")
+    rc = main(["--markdown", str(p)])
+    assert rc == 0
+    captured = capsys.readouterr()
+    assert "# MFR Analysis Report" in captured.out
+    assert "yes" in captured.out
+
+
+def test_cli_file_not_found(capsys):
+    rc = main(["/nonexistent/path/does_not_exist.json"])
+    assert rc == 1
+    captured = capsys.readouterr()
+    assert "Error reading file" in captured.err
