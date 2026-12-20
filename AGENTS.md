@@ -279,4 +279,4 @@ Be honest about limitations.
 Continuously raise the engineering quality of this repository.
 
 ---
-Last verified cycle (2026-12-20): Core Pro v2.2.27+pro stable on main. 48/48 pytest passed locally, 98% coverage on mfr_core_pro.py. CLI paths functional. Public contract intact. Next safe improvement: harden decision layer edge cases or raise coverage further if residual lines matter.
+Last verified cycle (2026-12-20 04:25 +04): Core Pro v2.2.27+pro. Fixed mypy --strict error on ranked_actions (added RankedAction TypedDict). Local: 48/48 pytest passed, 98% coverage, mypy clean. CLI demo/version functional. Public contract intact. CI type-check expected green after this push.

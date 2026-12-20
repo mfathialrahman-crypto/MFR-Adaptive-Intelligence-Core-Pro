@@ -46,6 +46,12 @@ MAX_DECISION_CONFIDENCE = 0.98
 VALID_STABILITY = frozenset({"stable", "provisional", "unstable"})
 VALID_STATUS = frozenset({"PROVISIONAL_FINDING", "CONFLICTING_EVIDENCE", "INSUFFICIENT_EVIDENCE"})
 
+class RankedAction(TypedDict):
+    action: str
+    utility: float
+    risk: float
+
+
 
 def _is_finite_number(x: Any) -> bool:
     return isinstance(x, (int, float)) and math.isfinite(x)
@@ -240,7 +246,7 @@ class IntelligenceRecord:
         expected_utility = max(0.0, min(1.0, decision_confidence * (1.0 - adjusted_risk * 0.3)))
         risk_adjusted_confidence = max(0.0, min(1.0, decision_confidence * (1.0 - 0.2 * adjusted_risk)))
 
-        ranked_actions = []
+        ranked_actions: List[RankedAction] = []
         if status == "PROVISIONAL_FINDING" and stability == "stable":
             ranked_actions.append({"action": "Proceed with monitoring", "utility": expected_utility, "risk": risk})
             ranked_actions.append({"action": "Continue monitoring", "utility": expected_utility * 0.9, "risk": risk * 0.8})
@@ -248,7 +254,7 @@ class IntelligenceRecord:
             ranked_actions.append({"action": "Resolve conflict with additional independent evidence", "utility": 0.4, "risk": 0.6})
         else:
             ranked_actions.append({"action": "Collect more evidence", "utility": 0.2, "risk": 0.8})
-        ranked_actions.sort(key=lambda a: float(a.get("utility", 0.0)), reverse=True)
+        ranked_actions.sort(key=lambda a: a["utility"], reverse=True)
         recommended_action = ranked_actions[0]["action"] if ranked_actions else None
 
         suggestions = []
