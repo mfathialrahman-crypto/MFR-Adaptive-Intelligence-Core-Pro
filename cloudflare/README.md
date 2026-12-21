@@ -24,7 +24,7 @@ uv run --group cloudflare pywrangler dev
 The API contract and configuration regression tests run under the repository's regular pytest matrix:
 
 ```bash
-python -m pytest test_mfr_core_pro.py cloudflare/test_contract.py -v
+python -m pytest test_mfr_core_pro.py test_cloudflare_contract.py -v
 ```
 
 ## Deployment gates — intentionally not completed by this scaffold
