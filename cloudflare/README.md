@@ -17,6 +17,7 @@ Requirements: Node.js, `uv`, and Python 3.12 for the Cloudflare toolchain. The e
 
 ```bash
 uv sync --group cloudflare
+npm install --no-save --no-package-lock wrangler@latest
 uv run --group cloudflare pywrangler dev
 ```
 
