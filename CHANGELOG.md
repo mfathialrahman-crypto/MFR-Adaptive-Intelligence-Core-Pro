@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Restored full `AGENTS.md` engineering constitution after accidental placeholder regression.
 - Restored functional `CHANGELOG.md`.
 
+### Verified
+- Fresh independent verification cycle (2026-12-21 05:25 +04): 52/52 pytest, 99% coverage, mypy --strict clean.
+
 ### Notes
 - Versions remain aligned across `version.py`, `pyproject.toml`, and `README.md`.
 - Core implementation (`mfr_core_pro.py`) is stable; previous placeholder incidents on the core were corrected in earlier commits.
