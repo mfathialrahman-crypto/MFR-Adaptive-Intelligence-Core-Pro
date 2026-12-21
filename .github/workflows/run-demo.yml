@@ -91,3 +91,28 @@ jobs:
             exit 1
           fi
           echo "Versions aligned successfully."
+
+
+  cloudflare-worker-toolchain:
+    name: Validate Cloudflare Python Worker toolchain
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install uv
+        run: python -m pip install --disable-pip-version-check uv
+
+      - name: Resolve isolated Cloudflare dependencies
+        run: uv sync --group cloudflare
+
+      - name: Validate pywrangler CLI
+        run: uv run --group cloudflare pywrangler --help
