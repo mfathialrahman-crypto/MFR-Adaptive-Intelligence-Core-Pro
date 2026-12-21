@@ -279,13 +279,7 @@ Be honest about limitations.
 Continuously raise the engineering quality of this repository.
 
 ---
-Last verified cycle (2026-12-21 09:18 +04): Independent local clone verification of public Core Pro. Ran full pytest: 52/52 passed, 99% coverage on mfr_core_pro.py (1 missed line: __main__ guard). Versions aligned (version.py + pyproject.toml + README). AGENTS.md constitution confirmed present and updated. CI on main green. No open P0/P1 on public surface. Continuous improvement active. Cloudflare adapter PR #19 ready for review (private, not deployed).
-
----
-Last verified cycle (2026-12-21 10:19 +04): Independent local clone verification. 52/52 pytest passed, 99% coverage on mfr_core_pro.py (1 missed: __main__ guard). Versions aligned. AGENTS.md constitution confirmed present. CI on main green. No open P0/P1 on public surface. Continuous improvement active.
-
----
-Last verified cycle (2026-12-21 11:25 +04): Independent local clone verification of public Core Pro. Ran full pytest: 52/52 passed, 99% coverage on mfr_core_pro.py (1 missed line: __main__ guard). Versions aligned. AGENTS.md constitution confirmed present. CI on main green. No open P0/P1 on public surface. Continuous improvement active.
+Last verified cycle (2026-12-21 13:19 +04): Independent local clone verification of public Core Pro (v2.2.27+pro). Ran full pytest: 52/52 passed, 99% coverage on mfr_core_pro.py (1 missed line: __main__ guard). Versions aligned. AGENTS.md constitution confirmed present. CI on main green. No open P0/P1 on public surface. Continuous improvement active.
 
 ---
 Last verified cycle (2026-12-21 12:26 +04): Independent local clone verification of public Core Pro. Ran full pytest: 52/52 passed, 99% coverage on mfr_core_pro.py (1 missed line: __main__ guard). Versions aligned (version.py + pyproject.toml + README). AGENTS.md constitution confirmed present. CI on main green (latest runs success). No open P0/P1 on public surface. Continuous improvement active. Cloudflare adapter PR #19 ready for review (private, not deployed).
