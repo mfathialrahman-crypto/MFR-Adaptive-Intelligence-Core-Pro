@@ -123,6 +123,9 @@ jobs:
       - name: Validate pywrangler CLI
         run: uv run --group cloudflare pywrangler --help
 
+      - name: Prepare canonical Worker source modules
+        run: python scripts/prepare_cloudflare_worker.py
+
       - name: Smoke-test Worker in the local Cloudflare runtime
         shell: bash
         run: |
