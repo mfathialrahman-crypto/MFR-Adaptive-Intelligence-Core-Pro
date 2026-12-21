@@ -116,3 +116,84 @@ jobs:
 
       - name: Validate pywrangler CLI
         run: uv run --group cloudflare pywrangler --help
+
+      - name: Smoke-test Worker in the local Cloudflare runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          log_file="$(mktemp)"
+          health_file="$(mktemp)"
+          request_file="$(mktemp)"
+          report_file="$(mktemp)"
+          large_file="$(mktemp)"
+
+          uv run --group cloudflare pywrangler dev --ip 127.0.0.1 --port 8787 >"$log_file" 2>&1 &
+          server_pid=$!
+          cleanup() {
+            kill "$server_pid" 2>/dev/null || true
+            wait "$server_pid" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
+          ready=false
+          for attempt in $(seq 1 60); do
+            if curl --fail --silent http://127.0.0.1:8787/healthz >"$health_file"; then
+              ready=true
+              break
+            fi
+            if ! kill -0 "$server_pid" 2>/dev/null; then
+              cat "$log_file"
+              exit 1
+            fi
+            sleep 2
+          done
+          if [ "$ready" != true ]; then
+            cat "$log_file"
+            echo "Worker did not become ready."
+            exit 1
+          fi
+
+          python - "$health_file" <<'PY'
+          import json
+          import sys
+          health = json.loads(open(sys.argv[1], encoding="utf-8").read())
+          assert health["status"] == "ok"
+          assert health["engine_version"] == "2.2.27+pro"
+          PY
+
+          cat >"$request_file" <<'JSON'
+          {
+            "question": "Can the Core Pro worker analyze independent evidence?",
+            "evidence": [
+              {"claim": "The Worker returns a validated report", "source": "fixture-a", "reliability": 0.95, "independent": true},
+              {"claim": "The Worker returns a validated report", "source": "fixture-b", "reliability": 0.92, "independent": true}
+            ]
+          }
+          JSON
+
+          http_status="$(curl --silent --show-error --output "$report_file" --write-out "%{http_code}" \
+            --header "Content-Type: application/json" --data-binary @"$request_file" \
+            http://127.0.0.1:8787/v1/analyze)"
+          test "$http_status" = "200"
+          python - "$report_file" <<'PY'
+          import json
+          import sys
+          report = json.loads(open(sys.argv[1], encoding="utf-8").read())
+          assert report["version"] == "2.2.27+pro"
+          assert report["question"] == "Can the Core Pro worker analyze independent evidence?"
+          assert report["recommended_action"]
+          PY
+
+          http_status="$(curl --silent --output /dev/null --write-out "%{http_code}" \
+            --header "Content-Type: text/plain" --data "not-json" \
+            http://127.0.0.1:8787/v1/analyze)"
+          test "$http_status" = "415"
+
+          python - <<'PY' >"$large_file"
+          print(" " * 65537)
+          PY
+          http_status="$(curl --silent --output /dev/null --write-out "%{http_code}" \
+            --header "Content-Type: application/json" --data-binary @"$large_file" \
+            http://127.0.0.1:8787/v1/analyze)"
+          test "$http_status" = "413"
+
