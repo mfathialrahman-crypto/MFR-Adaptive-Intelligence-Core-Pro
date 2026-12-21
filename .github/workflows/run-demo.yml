@@ -198,6 +198,12 @@ jobs:
             http://127.0.0.1:8787/v1/analyze)"
           test "$http_status" = "415"
 
+          # Unknown-length (chunked) requests must be rejected before request.text().
+          http_status="$(printf '{"synthetic": true}' | curl --http1.1 --silent --show-error --output /dev/null --write-out "%{http_code}" \
+            --header "Content-Type: application/json" --header "Transfer-Encoding: chunked" --data-binary @- \
+            http://127.0.0.1:8787/v1/analyze)"
+          test "$http_status" = "411"
+
           python - <<'PY' >"$large_file"
           print(" " * 65537)
           PY
