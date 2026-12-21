@@ -40,3 +40,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Independent local clone: 52/52 pytest passed, 99% coverage on mfr_core_pro.py.
 - AGENTS.md stamped with fresh verification cycle.
 - Versions remain aligned across version.py, pyproject.toml, and README.md.
+
+## [2.2.27+pro] - 2026-12-21 (12:26 +04 cycle)
+
+### Verified
+- Independent local clone verification: 52/52 pytest passed, 99% coverage on mfr_core_pro.py (1 missed: __main__ guard).
+- AGENTS.md stamped with fresh verification cycle and pushed.
+- Versions remain aligned. CI green. No open P0/P1.
