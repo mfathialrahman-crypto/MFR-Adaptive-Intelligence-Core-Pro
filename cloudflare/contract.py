@@ -28,22 +28,38 @@ def health_payload() -> JsonObject:
     }
 
 
+def _declared_content_length(content_length: str) -> int:
+    """Parse a prevalidated decimal length without large-integer conversion risk."""
+    return int(content_length.strip().lstrip("0") or "0")
+
+
 def validate_request_metadata(
     content_type: Optional[str], content_length: Optional[str]
 ) -> Optional[HttpResult]:
-    """Validate headers before the Worker reads the request body."""
+    """Validate headers before the Worker reads the request body.
+
+    Unknown-length (for example, chunked) request bodies are rejected so the
+    Worker never calls request.text() without a trustworthy pre-read size cap.
+    """
     media_type = (content_type or "").split(";", 1)[0].strip().lower()
     if media_type != JSON_MEDIA_TYPE:
         return 415, {"error": "unsupported_media_type"}
 
-    if content_length is None or content_length == "":
-        return None
+    if content_length is None or not content_length.strip():
+        return 411, {"error": "content_length_required"}
 
     normalized_length = content_length.strip()
-    if not normalized_length.isdecimal():
+    if not normalized_length.isascii() or not normalized_length.isdigit():
         return 400, {"error": "invalid_content_length"}
 
-    if int(normalized_length) > MAX_REQUEST_BYTES:
+    significant_length = normalized_length.lstrip("0") or "0"
+    # Compare digit counts first. Avoid int() on attacker-controlled,
+    # arbitrarily long header values (and Python's integer-string limit).
+    if len(significant_length) > len(str(MAX_REQUEST_BYTES)):
+        return 413, {"error": "request_too_large", "max_bytes": MAX_REQUEST_BYTES}
+
+    declared_length = int(significant_length)
+    if declared_length > MAX_REQUEST_BYTES:
         return 413, {"error": "request_too_large", "max_bytes": MAX_REQUEST_BYTES}
 
     return None
@@ -67,16 +83,23 @@ def analyze_request(
     if actual_length > MAX_REQUEST_BYTES:
         return 413, {"error": "request_too_large", "max_bytes": MAX_REQUEST_BYTES}
 
-    if content_length is not None and content_length.strip():
-        if int(content_length.strip()) != actual_length:
+    if content_length is not None:
+        if _declared_content_length(content_length) != actual_length:
             return 400, {"error": "content_length_mismatch"}
 
     try:
         report = analyze_json(body)
     except (TypeError, ValueError):
         return 400, {"error": "invalid_request"}
+    except Exception:
+        # Keep internal exception details and request data out of the response.
+        return 500, {"error": "analysis_failed"}
 
-    violations = validate_analysis_report(report)
+    try:
+        violations = validate_analysis_report(report)
+    except Exception:
+        return 500, {"error": "report_validation_failed"}
+
     if violations:
         # Never return raw model/evidence content or internal validation details.
         return 500, {"error": "report_validation_failed"}
