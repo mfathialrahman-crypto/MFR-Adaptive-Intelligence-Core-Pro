@@ -114,6 +114,12 @@ jobs:
       - name: Resolve isolated Cloudflare dependencies
         run: uv sync --group cloudflare
 
+      - name: Install local Wrangler CLI
+        run: npm install --no-save --no-package-lock wrangler@latest
+
+      - name: Verify Wrangler CLI
+        run: npx wrangler --version
+
       - name: Validate pywrangler CLI
         run: uv run --group cloudflare pywrangler --help
 
