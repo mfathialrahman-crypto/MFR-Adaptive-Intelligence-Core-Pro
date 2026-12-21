@@ -33,3 +33,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Verified
 - Zero-dependency public package.
 - Tests and mypy --strict pass on the current implementation (see CI and local verification cycles).
+
+## [2.2.27+pro] - 2026-12-21 (10:19 +04 cycle)
+
+### Verified
+- Independent local clone: 52/52 pytest passed, 99% coverage on mfr_core_pro.py.
+- AGENTS.md stamped with fresh verification cycle.
+- Versions remain aligned across version.py, pyproject.toml, and README.md.
