@@ -13,10 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Verified
 - Fresh independent verification cycle (2026-12-21 05:25 +04): 52/52 pytest, 99% coverage, mypy --strict clean.
+- Independent local clone verification (2026-12-21 09:18 +04): 52/52 pytest passed, 99% coverage confirmed, versions aligned, AGENTS.md updated with cycle stamp.
 
 ### Notes
 - Versions remain aligned across `version.py`, `pyproject.toml`, and `README.md`.
 - Core implementation (`mfr_core_pro.py`) is stable; previous placeholder incidents on the core were corrected in earlier commits.
+- Cloudflare private Worker adapter (PR #19) is CI-green and locally verified; deployment remains gated pending Access/MFA and runtime measurements.
 
 ## [2.2.27+pro] - prior cycles
 
