@@ -30,7 +30,10 @@ mfr-core = "mfr_core_pro:main"
 dev = ["pytest>=7.0", "pytest-cov>=4.0", "mypy>=1.0"]
 
 [dependency-groups]
-cloudflare = ["workers-py", "workers-runtime-sdk"]
+cloudflare = [
+  "workers-py; python_version >= '3.12'",
+  "workers-runtime-sdk; python_version >= '3.12'",
+]
 
 [tool.setuptools]
 py-modules = ["mfr_core_pro", "version"]
