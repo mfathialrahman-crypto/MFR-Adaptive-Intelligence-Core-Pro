@@ -1,1 +1,30 @@
-PLACEHOLDER_CHANGELOG
+# Changelog
+
+All notable changes to MFR Adaptive Intelligence Core Pro are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) with a `+pro` build metadata suffix for the public MIT package.
+
+## [2.2.27+pro] - 2026-12-21
+
+### Fixed
+- Restored full `AGENTS.md` engineering constitution after accidental placeholder regression.
+- Restored functional `CHANGELOG.md`.
+
+### Notes
+- Versions remain aligned across `version.py`, `pyproject.toml`, and `README.md`.
+- Core implementation (`mfr_core_pro.py`) is stable; previous placeholder incidents on the core were corrected in earlier commits.
+
+## [2.2.27+pro] - prior cycles
+
+### Added / Improved
+- Bayesian Beta posterior updates with independence penalty.
+- Full audit trail and deterministic fingerprint (includes prior_belief).
+- Production Decision Layer: Expected Utility, risk-adjusted confidence, ranked actions.
+- Strict input validation and size limits.
+- Markdown report generator and analysis validation helpers.
+- CLI with `--version`, `--demo`, `--validate`, `--markdown`.
+
+### Verified
+- Zero-dependency public package.
+- Tests and mypy --strict pass on the current implementation (see CI and local verification cycles).
