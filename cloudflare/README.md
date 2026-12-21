@@ -18,8 +18,11 @@ Requirements: Node.js, `uv`, and Python 3.12 for the Cloudflare toolchain. The e
 ```bash
 uv sync --group cloudflare
 npm install --no-save --no-package-lock wrangler@latest
+python scripts/prepare_cloudflare_worker.py
 uv run --group cloudflare pywrangler dev
 ```
+
+The preparation script copies the canonical root `mfr_core_pro.py` and `version.py` into the Worker directory for Cloudflare's source bundler. These generated copies are ignored by Git and refreshed on each build; the root modules remain the only maintained source.
 
 The API contract and configuration regression tests run under the repository's regular pytest matrix:
 
