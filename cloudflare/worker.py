@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 
 from workers import Response, WorkerEntrypoint
 
-from cloudflare.contract import (
+from contract import (
     analyze_request,
     health_payload,
     validate_request_metadata,
