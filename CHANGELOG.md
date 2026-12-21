@@ -5,6 +5,16 @@ All notable changes to MFR Adaptive Intelligence Core Pro are documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) with a `+pro` build metadata suffix for the public MIT package.
 
+## [2.2.28+pro] - 2026-12-21
+
+### Fixed
+- Align `schemas/analysis.schema.json` with actual `evidence_summary` output by requiring `effective_independent_weight` (number >= 0). Previously the schema declared `additionalProperties: false` without this field, creating a contract mismatch.
+
+### Verified
+- Full pytest: 52/52 passed, 99% coverage on mfr_core_pro.py.
+- mypy --strict clean.
+- Versions aligned across version.py, pyproject.toml, and README.md.
+
 ## [2.2.27+pro] - 2026-12-21
 
 ### Fixed
