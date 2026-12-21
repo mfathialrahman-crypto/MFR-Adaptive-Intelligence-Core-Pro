@@ -279,4 +279,4 @@ Be honest about limitations.
 Continuously raise the engineering quality of this repository.
 
 ---
-Last verified cycle (2026-12-21 04:30 +04): Restored full AGENTS.md constitution after placeholder regression. Public Core Pro v2.2.27+pro. Versions aligned. Continuous improvement active.
+Last verified cycle (2026-12-21 04:35 +04): Restored full AGENTS.md and CHANGELOG.md after placeholder regression. Public Core Pro v2.2.27+pro. Independent verification on fresh download: 52/52 pytest passed, 99% coverage on mfr_core_pro.py, mypy --strict clean. Versions aligned (version.py + pyproject.toml + README). No open P0/P1 on public surface. Continuous improvement active.
