@@ -105,7 +105,7 @@ def test_rejects_invalid_json_without_echoing_input():
 
 
 def test_wranger_config_is_not_publicly_routed_or_secret_bearing():
-    config = json.loads((Path(__file__).parent / "wrangler.jsonc").read_text())
+    config = json.loads((Path(__file__).parents[1] / "wrangler.jsonc").read_text())
     assert config["main"] == "cloudflare/worker.py"
     assert config["workers_dev"] is False
     assert "python_workers" in config["compatibility_flags"]
