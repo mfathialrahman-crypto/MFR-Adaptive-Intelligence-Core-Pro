@@ -9,7 +9,7 @@ This adapter runs the existing `mfr_core_pro.analyze_json()` engine inside a Clo
 - `GET /healthz`: returns service name, API version, and Core Pro engine version only.
 - `POST /v1/analyze`: accepts one JSON `IntelligenceRecord`, calls the canonical Core Pro engine, validates the generated report, and returns the report.
 
-The adapter rejects non-JSON media types, malformed length headers, requests larger than 64 KiB, length mismatches, malformed records, and invalid report schemas. Responses use `Cache-Control: no-store`. Request bodies and raw evidence are not written to storage and are not logged by this code.
+The adapter rejects non-JSON media types, missing or malformed `Content-Length` headers, requests larger than 64 KiB, length mismatches, malformed records, and invalid report schemas. Requests without a declared length (including chunked/unknown-length bodies) receive HTTP 411 before the Worker reads the body. This deliberate constraint makes the 64 KiB application limit enforceable before buffering. Responses use `Cache-Control: no-store`. Request bodies and raw evidence are not written to storage and are not logged by this code.
 
 ## Local development
 
