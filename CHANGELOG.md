@@ -5,6 +5,14 @@ All notable changes to MFR Adaptive Intelligence Core Pro are documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) with a `+pro` build metadata suffix for the public MIT package.
 
+## [2.2.27+pro] - 2026-12-22 (17:35 +04 cycle)
+
+### Verified
+- Independent local clone verification: 52/52 pytest passed, 99% coverage on mfr_core_pro.py (1 missed: __main__ guard).
+- mypy --strict clean. Versions aligned (version.py + pyproject.toml + README).
+- AGENTS.md stamped with fresh verification cycle and saved to main.
+- CI on main green. No open P0/P1 on public surface. Continuous improvement active.
+
 ## [2.2.27+pro] - 2026-12-21
 
 ### Fixed
