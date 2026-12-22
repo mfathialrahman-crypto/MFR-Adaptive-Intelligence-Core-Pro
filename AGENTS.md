@@ -279,4 +279,4 @@ Be honest about limitations.
 Continuously raise the engineering quality of this repository.
 
 ---
-Last verified cycle (2026-12-22 13:20 +04): Independent local verification of public Core Pro (v2.2.27+pro). Fresh clone: 52/52 pytest, 99% coverage on mfr_core_pro.py (1 missed: __main__ guard), mypy --strict clean. Versions aligned. AGENTS.md constitution present, consistent, and saved to main. No open P0/P1. Continuous improvement active.
+Last verified cycle (2026-12-22 14:15 +04): Independent local verification of public Core Pro (v2.2.27+pro). Fresh clone: 52/52 pytest, 99.65% coverage on mfr_core_pro.py (1 missed: __main__ guard), mypy --strict clean. Versions aligned. Constitution present and consistent. No P0/P1. Stability preserved. Continuous improvement active.
