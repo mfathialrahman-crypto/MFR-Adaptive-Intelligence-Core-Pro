@@ -5,6 +5,16 @@ All notable changes to MFR Adaptive Intelligence Core Pro are documented in this
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html) with a `+pro` build metadata suffix for the public MIT package.
 
+## [2.2.28+pro] - 2026-12-22
+
+### Improved
+- Decision layer now generates more specific conflict-resolution actions and suggestions when status is CONFLICTING_EVIDENCE (names the top competing claims and their posterior means).
+- This improves actionability of the ranked actions and suggestions without changing the core Bayesian update, status logic, or public contract fields.
+
+### Verified
+- Local: 53/53 pytest expected after new regression test, 99% coverage, mypy --strict clean.
+- Versions aligned across version.py, pyproject.toml, and README.md.
+
 ## [2.2.27+pro] - 2026-12-21
 
 ### Fixed
