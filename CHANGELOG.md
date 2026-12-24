@@ -1,3 +1,15 @@
+## [2.2.28+pro] - 2026-12-24 (18:40 +04 cycle)
+
+### Improved
+- Approximate 95% confidence interval now reports clipped `ci_lower` and `ci_upper` bounds on `top_claim` and competing claims (always within [0, 1]).
+- Markdown report includes the interval bounds.
+- Version bumped and aligned. Regression test `test_ci_bounds_present_and_clipped` added.
+
+### Verified
+- Independent local verification: 54/54 pytest passed, 100% coverage on mfr_core_pro.py (0 missed lines).
+- mypy --strict clean. Versions aligned (2.2.28+pro).
+- CI bounds improvement is additive and does not break existing consumers.
+
 ## [2.2.27+pro] - 2026-12-24 (17:34 +04 cycle)
 
 ### Verified
