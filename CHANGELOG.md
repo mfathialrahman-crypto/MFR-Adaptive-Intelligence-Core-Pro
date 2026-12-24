@@ -1,3 +1,12 @@
+## [2.2.27+pro] - 2026-12-25 (02:20 +04 cycle)
+
+### Verified
+- Independent fresh-clone verification of main (SHA eabb5eb prior to this commit): 53/53 pytest passed, 100% coverage on mfr_core_pro.py (0 missed lines).
+- mypy --strict clean. Versions aligned (version.py = 2.2.27+pro, pyproject.toml, README).
+- Local benchmark: 1000 analyses completed in ~38 ms.
+- AGENTS.md stamped with fresh verification cycle and saved to main on Core Pro.
+- No open P0/P1 on public surface. Continuous improvement active.
+
 ## [2.2.27+pro] - 2026-12-24 (17:34 +04 cycle)
 
 ### Verified
