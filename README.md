@@ -3,20 +3,20 @@
 [![Tests](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/workflows/run-demo.yml/badge.svg)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/actions/workflows/run-demo.yml)
 [![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Version](https://img.shields.io/badge/version-2.2.27%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/blob/main/version.py)
+[![Version](https://img.shields.io/badge/version-2.2.28%2Bpro-green)](https://github.com/mfathialrahman-crypto/MFR-Adaptive-Intelligence-Core-Pro/blob/main/version.py)
 
 **Evidence → Bayesian Reasoning → Verification → Self-Improvement**
 
 Transparent adaptive intelligence core of the FathiMind ecosystem.  
 Zero-dependency public MIT package. Deterministic, auditable, and evidence-first.
 
-**Current version:** `2.2.27+pro` (see `version.py`)
+**Current version:** `2.2.28+pro` (see `version.py`)
 
 ## Architecture (public decision layer)
 
 ```mermaid
 flowchart LR
-    A[Evidence items<br/>claim + reliability + independence] --> B[Beta posterior<br/>per claim]
+    A[Evidence items<br/>claim + reliability + independence + optional timestamp] --> B[Beta posterior<br/>per claim (with time-decay)]
     B --> C[Top claim + CI]
     C --> D[Stability + status]
     D --> E[Decision layer<br/>EU · risk-adjusted · ranked actions]
