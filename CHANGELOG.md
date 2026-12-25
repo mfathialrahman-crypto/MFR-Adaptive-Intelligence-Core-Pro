@@ -1,3 +1,14 @@
+## [2.2.28+pro] - 2026-12-25 schema contract alignment
+
+### Fixed
+- analysis.schema.json now includes `effective_independent_weight` in `evidence_summary` (required, additionalProperties: false preserved).
+- Runtime reports already emitted the field; schema previously rejected it.
+- Versions aligned across version.py, pyproject.toml, and public surface.
+
+### Verified
+- Schema and runtime now match. No functional change to analysis logic.
+- Continuous improvement active.
+
 ## [2.2.27+pro] - 2026-12-25 15:20 +04 cycle
 
 ### Verified
