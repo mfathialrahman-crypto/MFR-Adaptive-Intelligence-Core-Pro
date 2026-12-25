@@ -44,3 +44,7 @@ htmlcov/
 *.log
 .env
 .env.*
+
+# Generated Cloudflare Worker modules copied from the canonical root source
+cloudflare/mfr_core_pro.py
+cloudflare/version.py
