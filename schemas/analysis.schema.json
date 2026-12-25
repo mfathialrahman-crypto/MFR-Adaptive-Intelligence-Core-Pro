@@ -163,7 +163,7 @@
     },
     "evidence_summary": {
       "type": "object",
-      "description": "Counts of evidence items by independence for audit transparency.",
+      "description": "Counts of evidence items by independence for audit transparency. Includes effective independent weight after penalty application.",
       "properties": {
         "total": {
           "type": "integer",
@@ -176,12 +176,18 @@
         "dependent": {
           "type": "integer",
           "minimum": 0
+        },
+        "effective_independent_weight": {
+          "type": "number",
+          "minimum": 0.0,
+          "description": "Sum of weights of independent evidence items (before any other adjustments)."
         }
       },
       "required": [
         "total",
         "independent",
-        "dependent"
+        "dependent",
+        "effective_independent_weight"
       ],
       "additionalProperties": false
     }
