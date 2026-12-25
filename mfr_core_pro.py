@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.27+pro
+MFR Adaptive Intelligence Core Pro v2.2.28+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -402,6 +402,29 @@ def analyze_json(raw: str) -> Dict[str, Any]:
     return rec.analyze()
 
 
+def analyze_json_or_batch(raw: str) -> Any:
+    """Analyze a single record or a JSON array of records. Returns dict or list of dicts."""
+    if len(raw.encode("utf-8")) > MAX_JSON_BYTES:
+        raise ValueError(f"JSON input exceeds {MAX_JSON_BYTES} bytes")
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        raise ValueError("invalid JSON") from exc
+    if isinstance(data, list):
+        if not data:
+            raise ValueError("batch list is empty")
+        if len(data) > 100:
+            raise ValueError("batch too large (max 100 records)")
+        results = []
+        for i, item in enumerate(data):
+            if not isinstance(item, dict):
+                raise ValueError(f"batch item {i} must be an object")
+            item_raw = json.dumps(item)
+            results.append(analyze_json(item_raw))
+        return results
+    return analyze_json(raw)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="MFR Adaptive Intelligence Core Pro")
     parser.add_argument("--version", action="store_true", help="Show version")
@@ -451,7 +474,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             if not raw.strip():
                 print("Error: no JSON input provided (use file or pipe)", file=sys.stderr)
                 return 1
-        report = analyze_json(raw)
+        result = analyze_json_or_batch(raw)
     except FileNotFoundError:
         print("Error reading file", file=sys.stderr)
         return 1
@@ -460,14 +483,23 @@ def main(argv: Optional[List[str]] = None) -> int:
         return 1
 
     if args.markdown:
-        print(report_to_markdown(report))
+        if isinstance(result, list):
+            for i, rep in enumerate(result):
+                if i:
+                    print("\n---\n")
+                print(report_to_markdown(rep))
+        else:
+            print(report_to_markdown(result))
     else:
-        print(json.dumps(report, indent=2))
+        print(json.dumps(result, indent=2))
     if args.validate:
-        errs = validate_analysis_report(report)
-        if errs:
+        reports = result if isinstance(result, list) else [result]
+        all_errs = []
+        for rep in reports:
+            all_errs.extend(validate_analysis_report(rep))
+        if all_errs:
             print("VALIDATION FAILURES:", file=sys.stderr)
-            for e in errs:
+            for e in all_errs:
                 print(f"  - {e}", file=sys.stderr)
             return 1
     return 0

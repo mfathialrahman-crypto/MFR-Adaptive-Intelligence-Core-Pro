@@ -1,3 +1,15 @@
+## [2.2.28+pro] - 2026-12-25 19:40 +04 cycle
+
+### Added
+- Batch analysis support: `analyze_json_or_batch` and CLI auto-detect JSON array of records (max 100). Returns list of reports. Markdown output separates reports with `---`.
+- Tests for single, batch, empty, oversized, invalid item, and CLI markdown batch path.
+
+### Verified
+- 60/60 pytest passed, 99% coverage on mfr_core_pro.py.
+- mypy --strict clean. Versions aligned (2.2.28+pro).
+- Local benchmark: 1000 analyze_json still ~39 ms.
+- No P0/P1 issues. Continuous improvement active.
+
 ## [2.2.27+pro] - 2026-12-25 18:36 +04 cycle
 
 ### Verified

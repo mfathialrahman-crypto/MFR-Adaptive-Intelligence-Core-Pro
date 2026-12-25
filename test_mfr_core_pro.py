@@ -698,3 +698,70 @@ def test_main_guard_coverage():
             runpy.run_path("mfr_core_pro.py", run_name="__main__")
         except SystemExit as e:
             assert e.code == 0
+
+
+def test_analyze_json_or_batch_single():
+    from mfr_core_pro import analyze_json_or_batch
+    raw = json.dumps({"question": "Q?", "evidence": [{"claim": "yes", "source": "s", "reliability": 0.9}]})
+    r = analyze_json_or_batch(raw)
+    assert isinstance(r, dict)
+    assert "status" in r
+    assert validate_analysis_report(r) == []
+
+
+def test_analyze_json_or_batch_list():
+    from mfr_core_pro import analyze_json_or_batch
+    items = [
+        {"question": "Q1?", "evidence": [{"claim": "a", "source": "s1", "reliability": 0.8}]},
+        {"question": "Q2?", "evidence": []},
+    ]
+    raw = json.dumps(items)
+    rs = analyze_json_or_batch(raw)
+    assert isinstance(rs, list) and len(rs) == 2
+    assert all(validate_analysis_report(r) == [] for r in rs)
+    assert rs[1]["status"] == "INSUFFICIENT_EVIDENCE"
+
+
+def test_analyze_json_or_batch_empty_list():
+    from mfr_core_pro import analyze_json_or_batch
+    with pytest.raises(ValueError, match="empty"):
+        analyze_json_or_batch("[]")
+
+
+def test_analyze_json_or_batch_too_large():
+    from mfr_core_pro import analyze_json_or_batch
+    items = [{"question": f"Q{i}?", "evidence": []} for i in range(101)]
+    with pytest.raises(ValueError, match="too large"):
+        analyze_json_or_batch(json.dumps(items))
+
+
+def test_analyze_json_or_batch_oversized():
+    from mfr_core_pro import analyze_json_or_batch, MAX_JSON_BYTES
+    huge = "x" * (MAX_JSON_BYTES + 10)
+    with pytest.raises(ValueError, match="exceeds"):
+        analyze_json_or_batch(huge)
+
+
+def test_analyze_json_or_batch_invalid_item():
+    from mfr_core_pro import analyze_json_or_batch
+    with pytest.raises(ValueError, match="must be an object"):
+        analyze_json_or_batch(json.dumps([{"question": "ok", "evidence": []}, "bad"]))
+
+
+def test_cli_batch_markdown(capsys):
+    items = [
+        {"question": "Q1?", "evidence": [{"claim": "yes", "source": "s", "reliability": 0.9}]},
+        {"question": "Q2?", "evidence": []},
+    ]
+    raw = json.dumps(items)
+    # Simulate via analyze then check output path exists by calling main with temp file
+    import tempfile, os
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
+        f.write(raw)
+        path = f.name
+    try:
+        assert main([path, "--markdown"]) == 0
+        out = capsys.readouterr().out
+        assert "Q1?" in out and "Q2?" in out and "---" in out
+    finally:
+        os.unlink(path)
