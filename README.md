@@ -50,8 +50,10 @@ python mfr_core_pro.py
 ## Development
 
 ```bash
-python -m pytest test_mfr_core_pro.py -v --cov=mfr_core_pro --cov-fail-under=85
+python -m pytest test_mfr_core_pro.py -v --cov=mfr_core_pro --cov-fail-under=100
 mypy --strict mfr_core_pro.py version.py
 ```
+
+The coverage claim is the CI gate above. This README does not restate a coverage percent. Dev dependencies are exact pins in `pyproject.toml`.
 
 See `AGENTS.md` for the engineering constitution.

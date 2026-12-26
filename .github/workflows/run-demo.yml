@@ -34,7 +34,7 @@ jobs:
       - name: Run Unit Tests with Coverage
         run: |
           echo "=== Running Unit Tests with Coverage (Python ${{ matrix.python-version }}) ==="
-          python -m pytest test_mfr_core_pro.py -v --tb=short --cov=mfr_core_pro --cov-fail-under=85 --cov-report=term-missing
+          python -m pytest test_mfr_core_pro.py -v --tb=short --cov=mfr_core_pro --cov-fail-under=100 --cov-report=term-missing
 
       - name: Run CLI checks
         run: |
@@ -65,8 +65,8 @@ jobs:
           python-version: "3.12"
           cache: pip
 
-      - name: Install mypy
-        run: pip install mypy
+      - name: Install pinned dev tools
+        run: pip install -e ".[dev]"
 
       - name: Strict type check
         run: mypy mfr_core_pro.py version.py --strict --ignore-missing-imports
@@ -88,6 +88,10 @@ jobs:
           echo "pyproject.toml: $TOML_VER"
           if [ "$PY_VER" != "$TOML_VER" ]; then
             echo "ERROR: Version mismatch between version.py and pyproject.toml"
+            exit 1
+          fi
+          if ! grep -Fq "$PY_VER" README.md; then
+            echo "ERROR: README.md missing version $PY_VER"
             exit 1
           fi
           echo "Versions aligned successfully."

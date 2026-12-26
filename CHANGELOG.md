@@ -1,3 +1,12 @@
+## [2.2.27+pro] - 2026-12-26 release contract
+
+### Changed
+- Dev tools are exact pins: pytest==9.2.0, pytest-cov==7.0.0, mypy==2.5.0, setuptools==79.0.1.
+- CI coverage gate is `--cov-fail-under=100` on `mfr_core_pro.py`. The README no longer restates a coverage percent.
+- The type-check job installs `.[dev]` instead of an unpinned `mypy`.
+- Version alignment also requires the version string in README.md.
+- `test_release_contract_pins_and_coverage_gate` locks the pins and the gate.
+
 ## [2.2.27+pro] - 2026-12-26 07:13 +04 cycle
 
 ### Verified

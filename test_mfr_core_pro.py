@@ -4,6 +4,7 @@ from mfr_core_pro import MAX_CLAIM_LENGTH, MAX_SOURCE_LENGTH, MAX_QUESTION_LENGT
 import json
 import math
 import pytest
+from pathlib import Path
 from mfr_core_pro import (
     Evidence,
     IntelligenceRecord,
@@ -698,3 +699,20 @@ def test_main_guard_coverage():
             runpy.run_path("mfr_core_pro.py", run_name="__main__")
         except SystemExit as e:
             assert e.code == 0
+
+
+def test_release_contract_pins_and_coverage_gate():
+    """Coverage is a CI gate. Dev tools are exact pins, not open ranges."""
+    root = Path(__file__).resolve().parent
+    pyproject = (root / "pyproject.toml").read_text(encoding="utf-8")
+    workflow = (root / ".github/workflows/run-demo.yml").read_text(encoding="utf-8")
+    readme = (root / "README.md").read_text(encoding="utf-8")
+    for pin in ("pytest==9.2.0", "pytest-cov==7.0.0", "mypy==2.5.0", "setuptools==79.0.1"):
+        assert pin in pyproject, pin
+    dep_lines = [line for line in pyproject.splitlines() if "pytest==" in line or "setuptools==" in line or "mypy==" in line]
+    assert dep_lines and all(">=" not in line for line in dep_lines)
+    assert "--cov-fail-under=100" in workflow
+    assert "pip install mypy\n" not in workflow
+    assert "--cov-fail-under=100" in readme
+    assert "100% coverage" not in readme
+
