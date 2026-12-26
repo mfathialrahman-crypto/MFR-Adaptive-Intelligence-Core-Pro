@@ -279,4 +279,4 @@ Be honest about limitations.
 Continuously raise the engineering quality of this repository.
 
 ---
-Last verified cycle (2026-12-26 07:13 +04): Independent fresh-clone verification. 53/53 pytest passed, 100% coverage on mfr_core_pro.py (0 missed lines), mypy --strict clean. Local benchmark: 1000 analyses in ~60.7 ms. Versions aligned (2.2.27+pro). CI green. No P0/P1. Continuous improvement active.
+Last verified cycle (2026-12-26 08:15 +04): Constitution reviewed and saved to GitHub. Independent inspection confirmed presence and consistency across public surface (FathiMind HQ, Core Pro, signals, profile). No P0/P1 issues. Continuous improvement cycle active. File saved and verified.
