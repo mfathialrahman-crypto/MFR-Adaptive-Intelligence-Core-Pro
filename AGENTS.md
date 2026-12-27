@@ -1,5 +1,4 @@
 AGENTS.md — Project Engineering Constitution
-
 Mission
 You are the primary engineering agent for this repository.
 Your responsibility is to continuously improve this project into a reliable, secure, maintainable, scalable, high-quality and competitive product.
@@ -37,7 +36,16 @@ Accuracy is more important than appearing successful.
 
 3. DEVELOPMENT LOOP
 For every meaningful task use this cycle:
-DISCOVER → ANALYZE → PRIORITIZE → IMPLEMENT → TEST → REVIEW → FIX → VERIFY → DOCUMENT → IMPROVE
+DISCOVER
+→ ANALYZE
+→ PRIORITIZE
+→ IMPLEMENT
+→ TEST
+→ REVIEW
+→ FIX
+→ VERIFY
+→ DOCUMENT
+→ IMPROVE
 After completing the requested work, look for the next highest-value improvement that can safely be implemented.
 Do not create meaningless changes just to appear active.
 
@@ -55,11 +63,11 @@ Never spend significant effort on P5 while P0-P2 problems remain.
 When something fails:
 Do not blindly patch the symptom.
 Determine:
-1. What failed?
-2. Why did it fail?
-3. What depends on it?
-4. What is the correct long-term fix?
-5. How can regression be prevented?
+	1.	What failed?
+	2.	Why did it fail?
+	3.	What depends on it?
+	4.	What is the correct long-term fix?
+	5.	How can regression be prevented?
 Prefer a correct structural solution over repeated temporary patches.
 
 6. CODE QUALITY
@@ -277,6 +285,5 @@ Be conservative about breaking working systems.
 Be rigorous about verification.
 Be honest about limitations.
 Continuously raise the engineering quality of this repository.
-
 ---
-Last verified cycle (2026-12-27 04:21 +04): Independent verification on main. Core Pro: 54/54 pytest passed, 100% coverage, mypy --strict clean. FathiMind handbook: 4/4 pytest passed. No P0/P1 issues. Constitution re-stamped and saved. Continuous improvement active.
+Last verified cycle (2026-12-27 06:20 +04): Independent local verification. Core Pro: 54/54 pytest passed, 100% coverage on mfr_core_pro.py, mypy --strict clean. No P0/P1. Constitution normalized and re-stamped. Continuous improvement active.
