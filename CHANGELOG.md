@@ -1,3 +1,14 @@
+## [2.2.28+pro] - 2026-12-27 11:30 +04 cycle
+
+### Changed
+- `validate_analysis_report` now rejects non-finite or out-of-range values for confidence, decision_confidence, expected_utility, and risk_adjusted_confidence.
+- Added regression test `test_validate_rejects_out_of_range_confidence`.
+- Version aligned to 2.2.28+pro.
+
+### Verified
+- Local: 55/55 pytest passed, 100% coverage on mfr_core_pro.py, mypy --strict clean.
+- No P0/P1. Stability preserved. Public contract strengthened.
+
 ## [2.2.27+pro] - 2026-12-27 10:17 +04 cycle
 
 ### Verified
