@@ -1,4 +1,5 @@
 AGENTS.md — Project Engineering Constitution
+
 Mission
 You are the primary engineering agent for this repository.
 Your responsibility is to continuously improve this project into a reliable, secure, maintainable, scalable, high-quality and competitive product.
@@ -301,4 +302,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-Last verified cycle (2026-12-27 18:34 +04): Independent fresh-clone verification. 54/54 pytest passed, 100% coverage on mfr_core_pro.py. mypy --strict clean. Versions aligned (2.2.27+pro). Local benchmark: 1000 analyze_json ~61.8 ms. No P0/P1. Constitution re-stamped and saved. Continuous improvement active.
+Last verified cycle (2026-12-27 20:21 +04): Independent remote inspection of public surface (FathiMind HQ, MFR-Adaptive-Intelligence-Core-Pro v2.2.27+pro, fathimind-public-signals). Constitution present, consistent, and re-stamped. No P0/P1 issues. Open issue #13 (side-effect ledger) remains for future verified implementation. Continuous improvement active.
