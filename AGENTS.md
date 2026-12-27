@@ -286,4 +286,4 @@ Be rigorous about verification.
 Be honest about limitations.
 Continuously raise the engineering quality of this repository.
 ---
-Last verified cycle (2026-12-27 06:20 +04): Independent local verification. Core Pro: 54/54 pytest passed, 100% coverage on mfr_core_pro.py, mypy --strict clean. No P0/P1. Constitution normalized and re-stamped. Continuous improvement active.
+Last verified cycle (2026-12-27 10:17 +04): Independent local verification of main. Core Pro: 54/54 pytest passed, mypy --strict clean. Handbook surface aligned. Constitution re-stamped and saved. No P0/P1. Continuous improvement active.
