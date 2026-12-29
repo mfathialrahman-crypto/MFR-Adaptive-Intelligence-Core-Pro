@@ -302,4 +302,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-Last verified cycle (2026-12-29 21:30 +04): Independent inspection and local verification of public Core Pro (54/54 tests, 100% coverage on mfr_core_pro.py, mypy --strict clean). AGENTS.md constitution confirmed present, consistent, and saved on main in FathiMind, Core Pro, and public-signals. Public surface stable. No P0/P1 issues detected. Continuous improvement active.
+Last verified cycle (2026-12-29 22:15 +04): Independent inspection and local verification of public Core Pro (54/54 tests, 100% coverage on mfr_core_pro.py, mypy --strict clean). AGENTS.md constitution confirmed present, consistent, and saved on main in FathiMind, Core Pro, and public-signals. Public surface stable. No P0/P1 issues detected. Continuous improvement active.
