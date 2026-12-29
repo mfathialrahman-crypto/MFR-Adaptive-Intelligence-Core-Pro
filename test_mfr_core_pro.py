@@ -464,9 +464,13 @@ def test_evidence_summary_present():
     assert s["total"] == 2
     assert s["independent"] == 1
     assert s["dependent"] == 1
+    assert s["unique_sources"] == 2
+    assert "uncertainty_score" in r
+    assert 0.0 <= r["uncertainty_score"] <= 1.0
     # zero evidence path
     r0 = IntelligenceRecord(question="none").analyze()
-    assert r0["evidence_summary"] == {"total": 0, "independent": 0, "dependent": 0, "effective_independent_weight": 0.0}
+    assert r0["evidence_summary"] == {"total": 0, "independent": 0, "dependent": 0, "effective_independent_weight": 0.0, "unique_sources": 0}
+    assert r0["uncertainty_score"] == 1.0
 
 
 def test_validate_recommended_action_type():

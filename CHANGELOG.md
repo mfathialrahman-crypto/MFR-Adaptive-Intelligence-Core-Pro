@@ -1,3 +1,14 @@
+## [2.2.28+pro] - 2026-12-29 cycle
+
+### Added
+- Additive `evidence_summary.unique_sources` count for source diversity tracking.
+- Additive `uncertainty_score` (variance-derived, [0,1]) on every analysis report for clearer decision risk signaling.
+- Zero-dependency; existing required fields and contracts unchanged.
+
+### Verified
+- 54/54 existing tests still pass; new fields covered by updated regression test.
+- mypy --strict clean. Versions aligned to 2.2.28+pro.
+
 ## [2.2.27+pro] - 2026-12-27 18:34 +04 cycle
 
 ### Verified

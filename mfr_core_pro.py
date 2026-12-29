@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-MFR Adaptive Intelligence Core Pro v2.2.27+pro
+MFR Adaptive Intelligence Core Pro v2.2.28+pro
 Evidence → Bayesian Reasoning → Verification → Self-Improvement → Production Decision Layer
 
 Superior production-grade implementation:
@@ -190,9 +190,10 @@ class IntelligenceRecord:
                 risk_adjusted_confidence=0.0,
                 ranked_actions=[{"action": "Collect more evidence", "utility": 0.0, "risk": 1.0}],
                 recommended_action="Collect more evidence",
-                evidence_summary={"total": 0, "independent": 0, "dependent": 0, "effective_independent_weight": 0.0},
+                evidence_summary={"total": 0, "independent": 0, "dependent": 0, "effective_independent_weight": 0.0, "unique_sources": 0},
                 analyzed_at=now,
             )
+            report["uncertainty_score"] = 1.0
             return report
 
         prior_alpha = PRIOR_STRENGTH * self.prior_belief
@@ -200,7 +201,9 @@ class IntelligenceRecord:
         claim_stats: Dict[str, Dict[str, float]] = defaultdict(lambda: {"alpha": prior_alpha, "beta": prior_beta, "weight": 0.0, "indep_weight": 0.0})
         independent_count = 0
         dependent_count = 0
+        unique_sources = set()
         for e in self.evidence:
+            unique_sources.add(e.source)
             if e.independent:
                 independent_count += 1
                 penalty = 1.0
@@ -284,9 +287,12 @@ class IntelligenceRecord:
                 "independent": independent_count,
                 "dependent": dependent_count,
                 "effective_independent_weight": float(sum(s["indep_weight"] for s in claim_stats.values())),
+                "unique_sources": len(unique_sources),
             },
             analyzed_at=now,
         )
+        # Additive uncertainty metric (variance-based, zero-dep)
+        report["uncertainty_score"] = round(min(1.0, max(0.0, top_ci / 2.0)), 4)
         return report
 
     def _base_report(self, **kwargs: Any) -> Dict[str, Any]:
