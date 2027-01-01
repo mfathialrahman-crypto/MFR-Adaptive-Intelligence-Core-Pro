@@ -302,4 +302,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-Last verified cycle (2027-01-01 09:15 +04): Independent sandbox re-verification (fresh clone of main). Core Pro v2.2.28+pro: 54/54 pytest passed, 100% coverage (0 missed lines on mfr_core_pro.py), mypy --strict clean. Local benchmark: 1000 analyze_json calls ~50.3 ms. No functional regressions. Constitution confirmed and saved to main.
+Last verified cycle (2027-01-01 13:20 +04): Independent sandbox re-verification (partial clone + full assets). Core Pro v2.2.28+pro: 54/54 pytest passed, mypy --strict clean. No functional regressions. Constitution confirmed and saved to main.
