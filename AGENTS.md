@@ -302,4 +302,4 @@ stability → security → functional correctness → performance → quality �
 Raise the project each cycle without sacrificing what already works, and without trading stability for volume of change.
 
 ---
-Last verified cycle (2027-01-01 20:25 +04): Replaced placeholder test file with real suite. 34/34 pytest passed, 84% coverage on mfr_core_pro.py (47 missed lines, mostly CLI branches). mypy --strict clean. Prior 100% coverage claims were unverified (test file was a placeholder). Constitution saved.
+Last verified cycle (2027-01-02 01:20 +04): Independent sandbox re-verification (fresh clone). 34/34 pytest passed, 84% coverage on mfr_core_pro.py (47 missed lines, mostly CLI branches). mypy --strict clean. Constitution confirmed and saved to main via PR.
