@@ -242,3 +242,148 @@ class TestCLI:
     def test_demo_markdown(self) -> None:
         from mfr_core_pro import main
         assert main(["--demo", "--markdown"]) == 0
+
+
+class TestFromJsonMorePaths:
+    def test_prior_invalid_in_json(self) -> None:
+        raw = json.dumps({"question": "q", "prior_belief": 1.5})
+        with pytest.raises(ValueError, match="prior_belief"):
+            IntelligenceRecord.from_json(raw)
+
+    def test_alternatives_not_list(self) -> None:
+        raw = json.dumps({"question": "q", "alternatives": "not-a-list"})
+        with pytest.raises(ValueError, match="alternatives must be a list"):
+            IntelligenceRecord.from_json(raw)
+
+    def test_alternative_not_string(self) -> None:
+        raw = json.dumps({"question": "q", "alternatives": [123]})
+        with pytest.raises(ValueError, match="alternatives items must be strings"):
+            IntelligenceRecord.from_json(raw)
+
+    def test_evidence_not_list(self) -> None:
+        raw = json.dumps({"question": "q", "evidence": "not-a-list"})
+        with pytest.raises(ValueError, match="evidence must be a list"):
+            IntelligenceRecord.from_json(raw)
+
+    def test_evidence_item_not_object(self) -> None:
+        raw = json.dumps({"question": "q", "evidence": ["not-object"]})
+        with pytest.raises(ValueError, match="evidence item must be object"):
+            IntelligenceRecord.from_json(raw)
+
+    def test_created_at_empty_string(self) -> None:
+        raw = json.dumps({"question": "q", "created_at": ""})
+        with pytest.raises(ValueError, match="created_at must be a non-empty string"):
+            IntelligenceRecord.from_json(raw)
+
+
+class TestDecisionBranches:
+    def test_conflicting_status_action(self) -> None:
+        e1 = Evidence(claim="yes", source="s1", reliability=0.95, independent=True)
+        e2 = Evidence(claim="no", source="s2", reliability=0.95, independent=True)
+        r = IntelligenceRecord(question="q", evidence=[e1, e2])
+        report = r.analyze()
+        actions = [a["action"] for a in report.get("ranked_actions", [])]
+        assert any("conflict" in a.lower() or "resolve" in a.lower() or "monitor" in a.lower() or "collect" in a.lower() for a in actions)
+
+
+class TestCLI:
+    def test_version_flag(self, capsys: pytest.CaptureFixture[str]) -> None:
+        from mfr_core_pro import main
+        assert main(["--version"]) == 0
+        out = capsys.readouterr().out
+        assert VERSION in out
+
+    def test_demo_flag(self, capsys: pytest.CaptureFixture[str]) -> None:
+        from mfr_core_pro import main
+        assert main(["--demo"]) == 0
+        out = capsys.readouterr().out
+        assert "version" in out or "confidence" in out or "{" in out
+
+    def test_demo_markdown(self, capsys: pytest.CaptureFixture[str]) -> None:
+        from mfr_core_pro import main
+        assert main(["--demo", "--markdown"]) == 0
+        out = capsys.readouterr().out
+        assert "MFR Analysis Report" in out or "Top Claim" in out
+
+    def test_no_input(self, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
+        from mfr_core_pro import main
+        monkeypatch.setattr("sys.stdin.isatty", lambda: True)
+        assert main([]) == 1
+        err = capsys.readouterr().err
+        assert "No input provided" in err or "Error" in err
+
+    def test_file_not_found(self, capsys: pytest.CaptureFixture[str]) -> None:
+        from mfr_core_pro import main
+        assert main(["/nonexistent/file.json"]) == 1
+        err = capsys.readouterr().err
+        assert "Error" in err
+
+
+class TestMoreCLIAndBranches:
+    def test_analyze_file(self, tmp_path, capsys: pytest.CaptureFixture[str]) -> None:
+        from mfr_core_pro import main
+        p = tmp_path / "rec.json"
+        p.write_text(json.dumps({"question": "q", "evidence": [{"claim": "yes", "source": "s", "reliability": 0.9}]}))
+        assert main([str(p)]) == 0
+        out = capsys.readouterr().out
+        assert "version" in out or "{" in out
+
+    def test_analyze_file_markdown_validate(self, tmp_path, capsys: pytest.CaptureFixture[str]) -> None:
+        from mfr_core_pro import main
+        p = tmp_path / "rec.json"
+        p.write_text(json.dumps({"question": "q"}))
+        assert main([str(p), "--markdown", "--validate"]) == 0
+        out = capsys.readouterr().out
+        assert "MFR" in out or "Top" in out
+
+    def test_empty_stdin(self, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
+        from mfr_core_pro import main
+        monkeypatch.setattr("sys.stdin.isatty", lambda: False)
+        monkeypatch.setattr("sys.stdin.read", lambda: "   ")
+        assert main([]) == 1
+        err = capsys.readouterr().err
+        assert "no JSON input" in err or "Error" in err
+
+    def test_invalid_json_stdin(self, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
+        from mfr_core_pro import main
+        monkeypatch.setattr("sys.stdin.isatty", lambda: False)
+        monkeypatch.setattr("sys.stdin.read", lambda: "{bad")
+        assert main([]) == 1
+        err = capsys.readouterr().err
+        assert "Error" in err
+
+    def test_suggestions_proceed_cautiously(self) -> None:
+        # Force a path that hits the empty suggestions branch if possible
+        e = Evidence(claim="yes", source="s", reliability=0.99, independent=True)
+        r = IntelligenceRecord(question="q", evidence=[e] * 5)
+        report = r.analyze()
+        assert "suggestions" in report
+        assert isinstance(report["suggestions"], list)
+
+    def test_validate_invalid_status(self) -> None:
+        report = {"status": "BAD", "stability": "stable", "confidence": 0.5, "uncertainty_score": 0.5,
+                  "top_claim": None, "ci_lower": 0.0, "ci_upper": 1.0, "fingerprint": "a"*64,
+                  "version": VERSION, "ranked_actions": [], "recommended_action": None, "suggestions": []}
+        errs = validate_analysis_report(report)
+        assert any("invalid status" in e for e in errs)
+
+
+def test_iso_empty_and_non_str() -> None:
+    from mfr_core_pro import _validate_iso8601
+    with pytest.raises(ValueError, match="non-empty string"):
+        _validate_iso8601("")
+    with pytest.raises(ValueError, match="non-empty string"):
+        _validate_iso8601("   ")
+    # non-str would fail earlier, but the check is there
+    with pytest.raises(ValueError):
+        _validate_iso8601(123)  # type: ignore
+
+
+def test_cli_validation_failure(tmp_path, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch) -> None:
+    from mfr_core_pro import main, validate_analysis_report
+    p = tmp_path / "rec.json"
+    p.write_text(json.dumps({"question": "q"}))
+    monkeypatch.setattr("mfr_core_pro.validate_analysis_report", lambda r: ["forced error"])
+    assert main([str(p), "--validate"]) == 1
+    err = capsys.readouterr().err
+    assert "VALIDATION FAILURES" in err
