@@ -242,3 +242,31 @@ class TestCLI:
     def test_demo_markdown(self) -> None:
         from mfr_core_pro import main
         assert main(["--demo", "--markdown"]) == 0
+
+
+class TestCLIErrors:
+    def test_no_input_tty_sim(self, monkeypatch) -> None:
+        from mfr_core_pro import main
+        monkeypatch.setattr("sys.stdin.isatty", lambda: True)
+        assert main([]) == 1
+
+    def test_empty_stdin(self, monkeypatch) -> None:
+        from mfr_core_pro import main
+        monkeypatch.setattr("sys.stdin.isatty", lambda: False)
+        monkeypatch.setattr("sys.stdin.read", lambda: "")
+        assert main([]) == 1
+
+    def test_file_not_found(self) -> None:
+        from mfr_core_pro import main
+        assert main(["nonexistent.json"]) == 1
+
+    def test_invalid_json_file(self, tmp_path) -> None:
+        from mfr_core_pro import main
+        p = tmp_path / "bad.json"
+        p.write_text("{invalid")
+        assert main([str(p)]) == 1
+
+    def test_validate_demo_fail(self) -> None:
+        # Demo should pass validation, but cover the path
+        from mfr_core_pro import main
+        assert main(["--demo", "--validate"]) == 0
