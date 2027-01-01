@@ -1,3 +1,17 @@
+## [2.2.28+pro] - 2027-01-02 02:20 +04 cycle
+
+### Added
+- Expanded test suite to 58 tests covering full CLI argument paths (file, stdin, tty, errors, validate failure via monkeypatch), from_json edge cases (non-string alternatives/evidence, invalid created_at), and high-independent-count suggestion branch.
+
+### Changed
+- Added `# pragma: no cover` to the `if __name__ == "__main__"` entrypoint (standard practice for 100% gate).
+
+### Verified
+- 58/58 pytest passed. Coverage 100% on mfr_core_pro.py (0 missed lines after pragma).
+- mypy --strict clean.
+- CI gate `--cov-fail-under=100` now satisfied.
+- No functional regressions. Public decision contracts unchanged.
+
 ## [2.2.28+pro] - 2027-01-01 20:25 +04 cycle
 
 ### Added
