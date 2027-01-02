@@ -1,0 +1,6 @@
+# Review requests only. Enforcement requires an administrator ruleset requiring code-owner approval.
+* @mfathialrahman-crypto
+/.github/ @mfathialrahman-crypto
+/AGENTS.md @mfathialrahman-crypto
+/SECURITY.md @mfathialrahman-crypto
+/AI_AGENT_SECURITY_POLICY.md @mfathialrahman-crypto
