@@ -9,8 +9,8 @@ description = "MFR Adaptive Intelligence Core Pro — Evidence → Bayesian Reas
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-authors = [{name = "Mohamed Fathi Alrahman", email = "mfathialrahman@example.com"}]
-keywords = ["fathimind", "bayesian", "evidence", "cognitive-systems", "adaptive-intelligence", "audit-trail", "decision-layer", "expected-utility"]
+authors = [{name = "Mohamed Fathi Alrahman", email = "mfr@example.com"}]
+keywords = ["fathimind", "bayesian", "evidence", "cognitive-systems", "adaptive-intelligence", "audit-trail", "decision-layer", "expected-utility", "url-triage", "phishing-detection"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
@@ -30,7 +30,7 @@ mfr-core = "mfr_core_pro:main"
 dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "mypy==2.5.0"]
 
 [tool.setuptools]
-py-modules = ["mfr_core_pro", "version"]
+py-modules = ["mfr_core_pro", "version", "scamshield"]
 
 [tool.pytest.ini_options]
 testpaths = ["."]
