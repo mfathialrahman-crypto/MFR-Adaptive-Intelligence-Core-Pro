@@ -303,3 +303,6 @@ Raise the project each cycle without sacrificing what already works, and without
 
 ---
 Last verified cycle (2027-01-02 15:17 +04): Independent sandbox re-verification (fresh clone). Core Pro v2.2.28+pro: 58/58 pytest passed, 100% coverage (0 missed lines). No functional regressions. Constitution confirmed and saved to main.
+
+---
+Last verified cycle (2027-01-02 19:25 +04): P0 restore completed. Full functional mfr_core_pro.py + 58-test suite restored from f1a2cde after empty-file wipe. Local verification: 58/58 pytest passed. Version 2.2.29+pro. Constitution confirmed. Public contracts intact.
