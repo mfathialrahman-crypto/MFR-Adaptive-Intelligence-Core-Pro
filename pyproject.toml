@@ -9,7 +9,7 @@ description = "MFR Adaptive Intelligence Core Pro — Evidence → Bayesian Reas
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}
-authors = [{name = "Mohamed Fathi Alrahman", email = "mfr@example.com"}]
+authors = [{name = "Mohamed Fathi Alrahman", email = "mohamedfathialrahman@example.com"}]
 keywords = ["fathimind", "bayesian", "evidence", "cognitive-systems", "adaptive-intelligence", "audit-trail", "decision-layer", "expected-utility", "url-triage", "phishing-detection"]
 classifiers = [
     "Programming Language :: Python :: 3",
