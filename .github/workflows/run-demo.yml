@@ -2,7 +2,7 @@ name: Run MFR Adaptive Intelligence Core Pro
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, feature/scamshield-url-triage-20270102 ]
   pull_request:
     branches: [ main ]
   workflow_dispatch:
@@ -34,7 +34,7 @@ jobs:
       - name: Run Unit Tests with Coverage
         run: |
           echo "=== Running Unit Tests with Coverage (Python ${{ matrix.python-version }}) ==="
-          python -m pytest test_mfr_core_pro.py -v --tb=short --cov=mfr_core_pro --cov-fail-under=100 --cov-report=term-missing
+          python -m pytest test_mfr_core_pro.py test_scamshield.py -v --tb=short --cov=mfr_core_pro --cov-fail-under=100 --cov-report=term-missing
 
       - name: Run CLI checks
         run: |
@@ -62,6 +62,7 @@ jobs:
       - name: Set up Python 3.12
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
+          persist-credentials: false
           python-version: "3.12"
           cache: pip
 
@@ -69,7 +70,7 @@ jobs:
         run: pip install -e ".[dev]"
 
       - name: Strict type check
-        run: mypy mfr_core_pro.py version.py --strict --ignore-missing-imports
+        run: mypy mfr_core_pro.py version.py scamshield.py --strict --ignore-missing-imports
 
   version-consistency:
     runs-on: ubuntu-latest
@@ -78,6 +79,15 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install pinned dev tools
+        run: pip install -e ".[dev]"
 
       - name: Check version alignment
         run: |
